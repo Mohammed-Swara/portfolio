@@ -1,0 +1,18 @@
+{
+  "name": "mohammed-swara-portfolio",
+  "version": "1.0.0",
+  "description": "Editable Personal Portfolio & Content Studio for Mohammed Swara (Web + Android APK Ready)",
+  "private": true,
+  "scripts": {
+    "prepare:www": "node scripts/prepare-www.mjs",
+    "apk:init": "npm run prepare:www && npx cap add android && npx cap sync android",
+    "apk:sync": "npm run prepare:www && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

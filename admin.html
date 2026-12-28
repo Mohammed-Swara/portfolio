@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Content Studio — Mohammed Swara Portfolio</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #09090c;
+      --panel: #111116;
+      --panel-alt: #17171e;
+      --fg: #f4f3ef;
+      --muted: #9b9992;
+      --subtle: #686660;
+      --border: rgba(244, 243, 239, 0.1);
+      --border-strong: rgba(244, 243, 239, 0.22);
+      --accent: #ff5530;
+      --accent-soft: rgba(255, 85, 48, 0.14);
+      --ok: #34d399;
+      --danger: #f87171;
+      --font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      padding: calc(0.85rem + env(safe-area-inset-top, 0px)) clamp(1rem, 3vw, 2.5rem) 0.85rem;
+      background: rgba(9, 9, 12, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .studio-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .studio-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .save-state {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding: 0.22rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+    }
+
+    .save-state.is-dirty {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--panel);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--fg);
+      background: var(--panel-alt);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #ff6947;
+      border-color: #ff6947;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.3);
+    }
+
+    .btn-danger:hover {
+      background: rgba(248, 113, 113, 0.12);
+      border-color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 0.32rem 0.65rem;
+      font-size: 0.75rem;
+    }
+
+    .layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.75rem clamp(1rem, 3vw, 2.5rem);
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .tabs-nav {
+      position: sticky;
+      top: 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.6rem;
+    }
+
+    .tab-btn {
+      text-align: left;
+      padding: 0.68rem 0.85rem;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--fg);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.is-active {
+      color: #fff;
+      background: var(--accent);
+    }
+
+    .studio-help {
+      margin-top: 0.75rem;
+      padding: 0.85rem;
+      border-radius: 8px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .studio-help strong {
+      color: var(--fg);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .tab-pane.is-active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-head h2 {
+      font-size: 1.12rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .card-head p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+    }
+
+    .field small {
+      font-size: 0.74rem;
+      color: var(--subtle);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="url"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 0.9rem;
+      transition: border-color 0.2s ease;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .photo-uploader {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      padding: 1rem;
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg);
+    }
+
+    .photo-preview {
+      width: 88px;
+      height: 108px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .photo-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .repeater-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .repeater-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-alt);
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .repeater-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .repeater-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge-featured {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      text-transform: uppercase;
+    }
+
+    .repeater-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .checkbox-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 120;
+      background: var(--fg);
+      color: var(--bg);
+      padding: 0.75rem 1.2rem;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: all 0.28s ease;
+    }
+
+    .toast.is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .tabs-nav {
+        position: static;
+        flex-direction: row;
+        overflow-x: auto;
+      }
+      .tab-btn {
+        white-space: nowrap;
+      }
+      .studio-help {
+        display: none;
+      }
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="studio-badge">
+        <span class="studio-dot"></span>
+        <span>Portfolio Content Studio</span>
+      </div>
+      <span class="save-state" id="save-state">All changes synced</span>
+    </div>
+
+    <div class="topbar-actions">
+      <a href="./index.html" class="btn">← Live Portfolio</a>
+      <button type="button" class="btn" id="export-config-btn" title="Download updated js/config.js for permanent web/APK hosting">
+        ↓ Download config.js
+      </button>
+      <button type="button" class="btn btn-primary" id="save-live-btn">
+        Save Changes
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <nav class="tabs-nav" aria-label="Editor sections">
+        <button type="button" class="tab-btn is-active" data-tab="tab-profile">1. Hero &amp; Photo</button>
+        <button type="button" class="tab-btn" data-tab="tab-about">2. About &amp; Skills</button>
+        <button type="button" class="tab-btn" data-tab="tab-works">3. Projects &amp; Work</button>
+        <button type="button" class="tab-btn" data-tab="tab-experience">4. Experience</button>
+        <button type="button" class="tab-btn" data-tab="tab-foundations">5. Education &amp; Certs</button>
+        <button type="button" class="tab-btn" data-tab="tab-contact">6. Contact &amp; Backup</button>
+      </nav>
+
+      <div class="studio-help">
+        <strong>How Saving Works</strong>
+        Click <b>Save Changes</b> to update your portfolio immediately on this browser/app. When ready to publish permanently to your host or GitHub, click <b>Download config.js</b> and replace <code>js/config.js</code>.
+      </div>
+    </aside>
+
+    <main>
+      <!-- TAB 1: HERO & PHOTO -->
+      <section class="tab-pane is-active" id="tab-profile">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Personal Portrait &amp; CV</h2>
+              <p>Upload your portrait photo right here—automatically optimized for fast loading.</p>
+            </div>
+          </div>
+
+          <div class="photo-uploader">
+            <div class="photo-preview" id="admin-portrait-preview">M.S.</div>
+            <div style="display: flex; flex-direction: column; gap: 0.55rem; flex: 1; min-width: 220px;">
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <label class="btn btn-primary btn-sm" style="cursor: pointer;">
+                  Upload Portrait Photo
+                  <input type="file" id="portrait-file-input" accept="image/*" hidden />
+                </label>
+                <button type="button" class="btn btn-danger btn-sm" id="remove-portrait-btn">Remove Photo</button>
+              </div>
+              <input type="text" id="f-portraitUrl" placeholder="Or paste image path/URL (e.g. ./assets/photo/me.jpg)" />
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label>CV File Upload (.PDF) or Link</label>
+              <div style="display: flex; gap: 0.5rem;">
+                <input type="text" id="f-cvUrl" placeholder="./assets/cv/Mohammed-Swara-CV.pdf or Google Drive link" />
+                <label class="btn btn-sm" style="white-space: nowrap; cursor: pointer;">
+                  Upload PDF
+                  <input type="file" id="cv-file-input" accept=".pdf,application/pdf" hidden />
+                </label>
+              </div>
+              <small>Leave empty to hide the Download CV link on the Hero section.</small>
+            </div>
+            <div class="field">
+              <label>CV Link Text</label>
+              <input type="text" id="f-cvButtonText" placeholder="Download CV" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Hero Introduction</h2>
+              <p>Wrap any word in <code>*asterisks*</code> to display it in italic editorial serif.</p>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label>Your Full Name</label>
+              <input type="text" id="f-name" />
+            </div>
+            <div class="field">
+              <label>Location &amp; Availability Line</label>
+              <input type="text" id="f-availability" />
+            </div>
+            <div class="field full">
+              <label>Role Headline (Use *word* for italic serif)</label>
+              <input type="text" id="f-roleHeadline" />
+            </div>
+            <div class="field full">
+              <label>Personal Bio Introduction</label>
+              <textarea id="f-bio"></textarea>
+            </div>
+            <div class="field">
+              <label>Primary Button Label</label>
+              <input type="text" id="f-primaryCtaText" />
+            </div>
+            <div class="field">
+              <label>Secondary Link Label</label>
+              <input type="text" id="f-secondaryCtaText" />
+            </div>
+          </div>
+
+          <div class="field-grid" style="padding-top: 0.5rem; border-top: 1px solid var(--border);">
+            <div class="field">
+              <label>Portrait Monogram (Shown if no photo)</label>
+              <input type="text" id="f-portraitMonogram" />
+            </div>
+            <div class="field">
+              <label>Frame Top-Right Label</label>
+              <input type="text" id="f-portraitCaptionTopRight" />
+            </div>
+            <div class="field">
+              <label>Frame Bottom-Left Label</label>
+              <input type="text" id="f-portraitCaptionBottomLeft" />
+            </div>
+            <div class="field">
+              <label>Frame Bottom-Right Year</label>
+              <input type="text" id="f-portraitCaptionBottomRight" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ABOUT & CAPABILITIES -->
+      <section class="tab-pane" id="tab-about">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>About Me Story</h2>
+              <p>Your personal narrative introducing how you combine engineering, visual media, and operations.</p>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label>Section Eyebrow Label</label>
+              <input type="text" id="f-aboutLabel" />
+            </div>
+            <div class="field full">
+              <label>Lead Statement (Supports *italic* words)</label>
+              <textarea id="f-aboutLead" style="min-height: 70px;"></textarea>
+            </div>
+            <div class="field full">
+              <label>Detailed Story Paragraph</label>
+              <textarea id="f-aboutStory" style="min-height: 120px;"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Core Capability Columns</h2>
+              <p>Add, edit, or reorder your discipline pillars and tool stacks.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" id="add-cap-btn">+ Add Pillar</button>
+          </div>
+          <div class="repeater-list" id="capabilities-editor-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PROJECTS & WORK -->
+      <section class="tab-pane" id="tab-works">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Selected Work Section Heading</h2>
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label>Section Label</label>
+              <input type="text" id="f-worksLabel" />
+            </div>
+            <div class="field">
+              <label>Heading (Supports *italic*)</label>
+              <input type="text" id="f-worksHeading" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Projects &amp; Case Studies</h2>
+              <p>Manage Trendly, Yariga, bots, design systems, and upload project screenshots or video links.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" id="add-work-btn">+ Add New Project</button>
+          </div>
+          <div class="repeater-list" id="works-editor-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: EXPERIENCE -->
+      <section class="tab-pane" id="tab-experience">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Experience Section Heading</h2>
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label>Section Label</label>
+              <input type="text" id="f-expLabel" />
+            </div>
+            <div class="field">
+              <label>Heading (Supports *italic*)</label>
+              <input type="text" id="f-expHeading" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Career Timeline</h2>
+              <p>Add, edit, or reorder your professional roles.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" id="add-exp-btn">+ Add Role</button>
+          </div>
+          <div class="repeater-list" id="exp-editor-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: EDUCATION, LANGUAGES & CERTIFICATIONS -->
+      <section class="tab-pane" id="tab-foundations">
+        <div class="card">
+          <div class="card-head">
+            <h2>Education</h2>
+            <button type="button" class="btn btn-sm" id="add-edu-btn">+ Add Education</button>
+          </div>
+          <div class="repeater-list" id="edu-editor-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Languages</h2>
+            <button type="button" class="btn btn-sm" id="add-lang-btn">+ Add Language</button>
+          </div>
+          <div class="repeater-list" id="lang-editor-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Certifications &amp; Civic Work</h2>
+            <button type="button" class="btn btn-sm" id="add-cert-btn">+ Add Certification</button>
+          </div>
+          <div class="repeater-list" id="cert-editor-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: CONTACT, SOCIALS & BACKUP -->
+      <section class="tab-pane" id="tab-contact">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Contact &amp; Footer Details</h2>
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label>Section Label</label>
+              <input type="text" id="f-contactLabel" />
+            </div>
+            <div class="field">
+              <label>Primary Email (Copied on Click)</label>
+              <input type="email" id="f-contactEmail" />
+            </div>
+            <div class="field full">
+              <label>Contact Headline (Supports *italic*)</label>
+              <input type="text" id="f-contactHeading" />
+            </div>
+            <div class="field">
+              <label>Footer Left Copyright</label>
+              <input type="text" id="f-footerLeft" />
+            </div>
+            <div class="field">
+              <label>Footer Right Location / Mobility</label>
+              <input type="text" id="f-footerRight" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Social &amp; Direct Contact Links</h2>
+              <p>Add LinkedIn, GitHub, Instagram, Behance, WhatsApp, or phone links.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" id="add-social-btn">+ Add Social Link</button>
+          </div>
+          <div class="repeater-list" id="socials-editor-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Backup, Import &amp; Factory Reset</h2>
+              <p>Export a JSON backup of all your content or restore original default content.</p>
+            </div>
+          </div>
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <button type="button" class="btn" id="export-json-btn">Export JSON Backup</button>
+            <label class="btn" style="cursor: pointer;">
+              Import JSON Backup
+              <input type="file" id="import-json-input" accept=".json,application/json" hidden />
+            </label>
+            <button type="button" class="btn btn-danger" id="reset-defaults-btn">Reset to Original Defaults</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/store.js"></script>
+  <script src="./js/admin.js"></script>
+</body>
+</html>

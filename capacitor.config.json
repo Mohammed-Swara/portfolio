@@ -1,0 +1,10 @@
+{
+  "appId": "com.mohammedswara.portfolio",
+  "appName": "Mohammed Swara",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "backgroundColor": "#09090b"
+}

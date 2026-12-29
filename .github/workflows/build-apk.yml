@@ -26,21 +26,36 @@ jobs:
           distribution: "temurin"
           java-version: "21"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Configure Pre-Installed Android SDK & Accept Licenses
+        run: |
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          SDKMGR=$(find "$ANDROID_HOME" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)
+          if [ -n "$SDKMGR" ]; then
+            yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
+          fi
 
-      - name: Install Capacitor & Sync Web Assets
+      - name: Install Capacitor, Apply App Icon & Sync Web Assets
         run: |
           npm install
           npm run prepare:www
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
+          if [ -f android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png ] && [ -f android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png ]; then
+            for dir in android/app/src/main/res/mipmap-*; do
+              [ -f "$dir/ic_launcher.png" ] && cp assets/icons/icon-512.png "$dir/ic_launcher.png"
+              [ -f "$dir/ic_launcher_round.png" ] && cp assets/icons/icon-512.png "$dir/ic_launcher_round.png"
+            done
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          fi
 
       - name: Build Android APK with Gradle
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../Mohammed-Swara-Portfolio.apk
 
       - name: Upload APK Artifact

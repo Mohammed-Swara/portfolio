@@ -1,9 +1,6 @@
 /**
  * MOHAMMED SWARA — DYNAMIC CONTENT RENDERER & KINETIC INTERACTIONS
  * ================================================================
- * Renders 100% of portfolio sections from `PortfolioStore` so edits made in
- * `admin.html` update every section immediately, while preserving smooth
- * entrance animations, interactive card spotlights, and generative previews.
  */
 
 (function () {
@@ -24,6 +21,19 @@
       return window.PortfolioStore.formatHeading(str);
     }
     return esc(str);
+  }
+
+  function cleanDigits(phoneStr) {
+    return String(phoneStr || "").replace(/[^\d+]/g, "");
+  }
+
+  function notifyToast(msg) {
+    const toast = document.getElementById("toast");
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add("is-shown");
+    clearTimeout(notifyToast._t);
+    notifyToast._t = setTimeout(() => toast.classList.remove("is-shown"), 2400);
   }
 
   /* ------------------------------------------------------------------------
@@ -98,6 +108,12 @@
         img.className = "portrait-photo";
         img.src = p.portraitUrl;
         img.alt = p.name || "Portrait";
+        if (p.portraitFit === "contain") {
+          img.style.objectFit = "contain";
+          img.style.background = "rgba(8,8,11,0.75)";
+        } else {
+          img.style.objectFit = "cover";
+        }
         portraitCard.appendChild(img);
       }
     }
@@ -188,13 +204,64 @@
         .join("");
     }
 
-    // Foundations (Education, Languages, Certifications)
+    // Eye-Catching Spoken Languages Bento Showcase (SVG Radial Rings + 5-Segment Signal Meter)
+    const langHeading = document.getElementById("languages-heading");
+    if (langHeading) langHeading.textContent = found.languagesTitle || "Spoken Languages";
+
+    const langs = Array.isArray(found.languages) ? found.languages : [];
+    const langCountPill = document.getElementById("languages-count-pill");
+    if (langCountPill) {
+      const cnt = String(langs.length).padStart(2, "0");
+      langCountPill.textContent = `${cnt} ${langs.length === 1 ? "Language" : "Languages"}`;
+    }
+
+    const langGrid = document.getElementById("languages-cards-grid");
+    if (langGrid) {
+      const circumference = 175.93; // 2 * PI * 28
+      langGrid.innerHTML = langs
+        .map((l) => {
+          const pct = Math.max(5, Math.min(100, Number(l.percent) || 80));
+          const offset = (circumference * (1 - pct / 100)).toFixed(1);
+          const litBars = Math.max(1, Math.round((pct / 100) * 5));
+          const script = l.nativeScript || (l.name || "").slice(0, 2).toUpperCase();
+          const badge = l.badge || pct + "%";
+
+          let segs = "";
+          for (let s = 1; s <= 5; s++) {
+            segs += `<span class="lang-seg${s <= litBars ? " is-on" : ""}"></span>`;
+          }
+
+          return `
+            <div class="lang-card">
+              <span class="lang-watermark" aria-hidden="true">${esc(script)}</span>
+              <div class="lang-card-top">
+                <div class="lang-ring-wrap">
+                  <svg class="lang-ring-svg" viewBox="0 0 66 66" aria-hidden="true">
+                    <circle class="lang-ring-track" cx="33" cy="33" r="28"></circle>
+                    <circle class="lang-ring-progress" cx="33" cy="33" r="28" style="--target-offset: ${offset};"></circle>
+                  </svg>
+                  <div class="lang-ring-badge">${esc(badge)}</div>
+                </div>
+                <div class="lang-meta">
+                  <span class="lang-script-tag">${esc(script)} · ${pct}%</span>
+                  <h4>${esc(l.name)}</h4>
+                </div>
+              </div>
+              <div class="lang-level-desc">${esc(l.level || "")}</div>
+              <div class="lang-segments" aria-hidden="true">${segs}</div>
+            </div>`;
+        })
+        .join("");
+    }
+
+    // Education & Certifications
     const eduBlock = document.getElementById("found-education");
     if (eduBlock) {
       const items = (found.education || [])
         .map(
           (ed) => `
-          <div style="margin-bottom: 0.8rem;">
+          <div class="edu-item-card">
+            <span class="edu-badge">Academic Degree</span>
             <div class="found-primary">${esc(ed.degree)}</div>
             <div class="found-sub">${esc(ed.school)}</div>
           </div>`
@@ -203,41 +270,93 @@
       eduBlock.innerHTML = `<h3>${esc(found.educationTitle || "Education")}</h3>${items}`;
     }
 
-    const langBlock = document.getElementById("found-languages");
-    if (langBlock) {
-      const items = (found.languages || [])
-        .map((l) => `<li>${esc(l.name)} <span>— ${esc(l.level)}</span></li>`)
-        .join("");
-      langBlock.innerHTML = `<h3>${esc(found.languagesTitle || "Languages")}</h3><ul class="clean-list">${items}</ul>`;
-    }
-
     const certBlock = document.getElementById("found-certifications");
     if (certBlock) {
       const items = (found.certifications || [])
-        .map((c) => `<li>${esc(c.name)} ${c.issuer ? `<span>· ${esc(c.issuer)}</span>` : ""}</li>`)
+        .map(
+          (c) => `
+          <div class="cert-row-item">
+            <div>
+              <div class="cert-row-title">${esc(c.name)}</div>
+              ${c.issuer ? `<span class="cert-row-issuer">${esc(c.issuer)}</span>` : ""}
+            </div>
+            ${c.tag ? `<span class="cert-tag-pill">${esc(c.tag)}</span>` : ""}
+          </div>`
+        )
         .join("");
-      certBlock.innerHTML = `<h3>${esc(found.certificationsTitle || "Certifications & Civic Work")}</h3><ul class="clean-list">${items}</ul>`;
+      certBlock.innerHTML = `<h3>${esc(found.certificationsTitle || "Certifications & Civic Leadership")}</h3><div class="cert-rows">${items}</div>`;
     }
 
-    // Contact & Footer
+    // Contact Action Cards (Editable Email, Editable Phone Number, Editable WhatsApp + Social Pills)
     const contactLabel = document.getElementById("contact-label");
     if (contactLabel && contact.sectionLabel) contactLabel.textContent = contact.sectionLabel;
 
     const contactHeading = document.getElementById("contact-heading");
     if (contactHeading && contact.heading) contactHeading.innerHTML = fmtHeading(contact.heading);
 
-    const emailText = document.getElementById("contact-email-text");
-    if (emailText && contact.email) emailText.textContent = contact.email;
+    const contactCardsGrid = document.getElementById("contact-cards-grid");
+    if (contactCardsGrid) {
+      const cards = [];
+      const email = contact.email || "mohammed.r.swara@gmail.com";
+      cards.push(`
+        <button type="button" class="contact-action-card" id="copy-email-card" data-copy="${esc(email)}">
+          <div class="contact-card-kicker"><span>Email</span><span>Copy ⧉</span></div>
+          <div class="contact-card-val">${esc(email)}</div>
+          <div class="contact-card-sub">Tap to copy address</div>
+        </button>
+      `);
+
+      if (contact.phone) {
+        const telHref = "tel:" + cleanDigits(contact.phone);
+        cards.push(`
+          <a href="${esc(telHref)}" class="contact-action-card">
+            <div class="contact-card-kicker"><span>Direct Phone</span><span>Call ↗</span></div>
+            <div class="contact-card-val">${esc(contact.phone)}</div>
+            <div class="contact-card-sub">${esc(contact.location || "Direct voice & SMS")}</div>
+          </a>
+        `);
+      }
+
+      if (contact.whatsapp) {
+        const waDigits = cleanDigits(contact.whatsapp).replace(/^\+/, "");
+        const waHref = "https://wa.me/" + waDigits;
+        cards.push(`
+          <a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="contact-action-card">
+            <div class="contact-card-kicker"><span>WhatsApp</span><span>Chat ↗</span></div>
+            <div class="contact-card-val">${esc(contact.whatsapp)}</div>
+            <div class="contact-card-sub">Instant message on WhatsApp</div>
+          </a>
+        `);
+      }
+
+      contactCardsGrid.innerHTML = cards.join("");
+
+      const copyEmailCard = document.getElementById("copy-email-card");
+      if (copyEmailCard) {
+        copyEmailCard.addEventListener("click", () => {
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(email).then(() => notifyToast("Email copied: " + email));
+          } else {
+            window.location.href = "mailto:" + email;
+          }
+        });
+      }
+    }
 
     const socialBar = document.getElementById("social-bar");
-    if (socialBar && Array.isArray(contact.socials)) {
-      socialBar.innerHTML = contact.socials
-        .map((s) => {
-          const isExt = /^https?:\/\//i.test(s.url || "");
-          const attrs = isExt ? ' target="_blank" rel="noopener noreferrer"' : "";
-          return `<a href="${esc(s.url)}"${attrs}>${esc(s.label)}</a>`;
-        })
-        .join("");
+    if (socialBar) {
+      const pills = [];
+      if (contact.email) {
+        pills.push(`<a href="mailto:${esc(contact.email)}" class="social-pill">Send Email ↗</a>`);
+      }
+      (contact.socials || []).forEach((s) => {
+        if (!s || !s.url) return;
+        const isExt = /^https?:\/\//i.test(s.url);
+        const attrs = isExt ? ' target="_blank" rel="noopener noreferrer"' : "";
+        const label = /\u2197$/.test(s.label || "") ? s.label : (s.label || "Link") + " ↗";
+        pills.push(`<a href="${esc(s.url)}" class="social-pill"${attrs}>${esc(label)}</a>`);
+      });
+      socialBar.innerHTML = pills.join("");
     }
 
     const footLeft = document.getElementById("footer-left");
@@ -265,7 +384,6 @@
       const work = works.find((w) => w.id === id);
       const holder = card.querySelector(".work-visual");
 
-      // Mouse-tracking radial card spotlight
       card.addEventListener("mousemove", (e) => {
         const r = card.getBoundingClientRect();
         card.style.setProperty("--mx", e.clientX - r.left + "px");
@@ -388,7 +506,7 @@
       const isLight = document.documentElement.getAttribute("data-theme") === "light";
       const strokeMain = isLight ? "rgba(17,17,20,0.5)" : "rgba(245,244,240,0.48)";
       const strokeFaint = isLight ? "rgba(17,17,20,0.14)" : "rgba(245,244,240,0.12)";
-      const accent = isLight ? "#d93f1c" : "#ff5530";
+      const accent = isLight ? "#e03f1b" : "#ff5530";
 
       activeCanvases.forEach((item) => {
         const { canvas, ctx, type, hovered } = item;
@@ -547,7 +665,7 @@
      4. CURSOR, SCROLL, THEME & ADMIN SHORTCUTS
      ------------------------------------------------------------------------ */
   function bindHoverTargets() {
-    document.querySelectorAll("a, button, .work-card").forEach((el) => {
+    document.querySelectorAll("a, button, .work-card, .contact-action-card").forEach((el) => {
       if (el.dataset.hoverBound) return;
       el.dataset.hoverBound = "1";
       el.addEventListener("mouseenter", () => document.body.classList.add("is-hovering"));
@@ -608,22 +726,12 @@
           }
         });
       },
-      { threshold: 0.3 }
+      { threshold: 0.28 }
     );
     document.querySelectorAll("section[id], footer[id], main[id]").forEach((s) => secObs.observe(s));
   }
 
   function initUtilities(bg3d) {
-    const toast = document.getElementById("toast");
-    let timer = null;
-    const notify = (msg) => {
-      if (!toast) return;
-      toast.textContent = msg;
-      toast.classList.add("is-shown");
-      clearTimeout(timer);
-      timer = setTimeout(() => toast.classList.remove("is-shown"), 2400);
-    };
-
     const themeBtn = document.getElementById("theme-switch");
     if (themeBtn) {
       const savedTheme = localStorage.getItem("ms_portfolio_theme");
@@ -640,41 +748,52 @@
       });
     }
 
-    const emailBtn = document.getElementById("copy-email");
-    if (emailBtn) {
-      emailBtn.addEventListener("click", () => {
-        const email = (activeData.contact && activeData.contact.email) || "mohammed.r.swara@gmail.com";
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(email).then(() => notify("Email copied to clipboard"));
-        } else {
-          window.location.href = "mailto:" + email;
-        }
-      });
-    }
-
-    // Keyboard shortcut Shift + E -> jump straight into Content Admin Studio
+    // Desktop shortcut: Shift + E -> Content Studio
     window.addEventListener("keydown", (e) => {
       if (e.shiftKey && (e.key === "E" || e.key === "e") && !/INPUT|TEXTAREA/.test((e.target || {}).tagName || "")) {
         window.location.href = "./admin.html";
       }
     });
 
-    // Live sync when Admin Studio saves in another tab
+    // Mobile / Android APK gesture: Hold top-left brand name 0.7s OR triple-tap it -> Content Studio
+    const brandTrigger = document.querySelector(".nav-name");
+    if (brandTrigger) {
+      let pressTimer = null;
+      let tapCount = 0;
+      let tapReset = null;
+
+      brandTrigger.addEventListener("touchstart", () => {
+        pressTimer = setTimeout(() => {
+          window.location.href = "./admin.html";
+        }, 700);
+      }, { passive: true });
+
+      brandTrigger.addEventListener("touchend", () => clearTimeout(pressTimer));
+      brandTrigger.addEventListener("touchmove", () => clearTimeout(pressTimer));
+
+      brandTrigger.addEventListener("click", () => {
+        tapCount++;
+        clearTimeout(tapReset);
+        if (tapCount >= 3) {
+          tapCount = 0;
+          window.location.href = "./admin.html";
+        } else {
+          tapReset = setTimeout(() => { tapCount = 0; }, 600);
+        }
+      });
+    }
+
     window.addEventListener("storage", (e) => {
       if (e.key === "ms_portfolio_updated_at" && window.PortfolioStore) {
         window.PortfolioStore.load().then(renderContent);
       }
     });
 
-    // Register Service Worker for offline PWA / APK readiness when served over http(s)
     if ("serviceWorker" in navigator && /^https?:/.test(window.location.protocol)) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
   }
 
-  /* ------------------------------------------------------------------------
-     BOOT
-     ------------------------------------------------------------------------ */
   document.addEventListener("DOMContentLoaded", async () => {
     requestAnimationFrame(() => {
       setTimeout(() => document.body.classList.add("is-loaded"), 50);

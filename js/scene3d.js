@@ -45,6 +45,24 @@
       }
     }
 
+    createCircleSprite() {
+      const THREE = window.THREE;
+      const size = 64;
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext("2d");
+      const grad = ctx.createRadialGradient(size / 2, size / 2, 2, size / 2, size / 2, size / 2);
+      grad.addColorStop(0, "rgba(255,255,255,1)");
+      grad.addColorStop(0.55, "rgba(255,255,255,0.92)");
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+      ctx.fill();
+      return new THREE.CanvasTexture(c);
+    }
+
     initThree() {
       const THREE = window.THREE;
       const w = window.innerWidth;
@@ -166,7 +184,9 @@
       this.particleGeo.setAttribute("color", new THREE.BufferAttribute(pCol, 3));
 
       this.particleMat = new THREE.PointsMaterial({
-        size: 0.032,
+        size: 0.045,
+        map: this.createCircleSprite(),
+        alphaTest: 0.04,
         vertexColors: true,
         transparent: true,
         opacity: 0.78
@@ -255,36 +275,36 @@
         this.rings[2].material.color.setHex(0x111115);
         this.rings[2].material.opacity = 0.22;
 
-        this.particleMat.size = 0.036;
-        this.particleMat.opacity = 0.88;
+        this.particleMat.size = 0.052;
+        this.particleMat.opacity = 0.85;
       } else {
-        // Dark Mode: Deep Volcanic Obsidian Sphere (NEVER white!) + Glowing Orange Core & Dots
+        // Dark Mode: Deep Volcanic Obsidian Sphere + Soft Subtle Orange Rim (No harsh bright glare)
         this.sphereMat.color.setHex(0x0d0d13);
-        this.sphereMat.roughness = 0.38;
-        this.sphereMat.metalness = 0.55;
-        this.sphereMat.opacity = 0.92;
+        this.sphereMat.roughness = 0.62;
+        this.sphereMat.metalness = 0.35;
+        this.sphereMat.opacity = 0.88;
 
         this.wireMat.color.setHex(0xff5530);
-        this.wireMat.opacity = 0.15;
+        this.wireMat.opacity = 0.11;
 
         this.innerMat.color.setHex(0xff5530);
-        this.innerMat.opacity = 0.36;
+        this.innerMat.opacity = 0.26;
 
-        this.ambientLight.intensity = 0.38;
-        this.keyLight.color.setHex(0x3a3d52);
-        this.keyLight.intensity = 0.65;
+        this.ambientLight.intensity = 0.42;
+        this.keyLight.color.setHex(0x2c2f40);
+        this.keyLight.intensity = 0.55;
         this.rimLight.color.setHex(0xff5530);
-        this.rimLight.intensity = 1.65;
+        this.rimLight.intensity = 0.85;
 
         this.rings[0].material.color.setHex(0xff5530);
-        this.rings[0].material.opacity = 0.52;
+        this.rings[0].material.opacity = 0.45;
         this.rings[1].material.color.setHex(0x7c7a74);
-        this.rings[1].material.opacity = 0.3;
+        this.rings[1].material.opacity = 0.26;
         this.rings[2].material.color.setHex(0xff5530);
-        this.rings[2].material.opacity = 0.22;
+        this.rings[2].material.opacity = 0.18;
 
-        this.particleMat.size = 0.032;
-        this.particleMat.opacity = 0.8;
+        this.particleMat.size = 0.046;
+        this.particleMat.opacity = 0.78;
       }
     }
 

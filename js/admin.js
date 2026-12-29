@@ -1,15 +1,12 @@
 /**
  * MOHAMMED SWARA — CONTENT STUDIO CONTROLLER (`admin.html`)
  * =========================================================
- * Complete visual editing over every portfolio content field, photo,
- * project, job role, education, language, certification, and social link.
  */
 
 (function () {
   "use strict";
 
   let state = null;
-  let isDirty = false;
 
   function esc(str) {
     return String(str == null ? "" : str)
@@ -29,17 +26,12 @@
   }
 
   function markDirty(dirty) {
-    isDirty = dirty;
     const badge = document.getElementById("save-state");
     if (!badge) return;
     badge.textContent = dirty ? "Unsaved changes" : "All changes saved";
     badge.classList.toggle("is-dirty", dirty);
   }
 
-  /**
-   * Smart client-side image compressor so uploaded portrait & project photos
-   * stay crisp while remaining compact inside IndexedDB & exported config.js!
-   */
   function compressImageFile(file, maxDim, quality) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -82,7 +74,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     POPULATE SIMPLE FIELDS
+     SIMPLE FIELDS BINDING
      ------------------------------------------------------------------------ */
   function bindSimpleFields() {
     const p = (state.profile = state.profile || {});
@@ -98,9 +90,8 @@
       ["f-bio", p, "bio"],
       ["f-primaryCtaText", p, "primaryCtaText"],
       ["f-secondaryCtaText", p, "secondaryCtaText"],
-      ["f-cvUrl", p, "cvUrl"],
       ["f-cvButtonText", p, "cvButtonText"],
-      ["f-portraitUrl", p, "portraitUrl"],
+      ["f-portraitFit", p, "portraitFit"],
       ["f-portraitMonogram", p, "portraitMonogram"],
       ["f-portraitCaptionTopRight", p, "portraitCaptionTopRight"],
       ["f-portraitCaptionBottomLeft", p, "portraitCaptionBottomLeft"],
@@ -115,6 +106,9 @@
       ["f-contactLabel", ct, "sectionLabel"],
       ["f-contactHeading", ct, "heading"],
       ["f-contactEmail", ct, "email"],
+      ["f-contactPhone", ct, "phone"],
+      ["f-contactWhatsapp", ct, "whatsapp"],
+      ["f-contactLocation", ct, "location"],
       ["f-footerLeft", ct, "footerLeft"],
       ["f-footerRight", ct, "footerRight"]
     ];
@@ -122,30 +116,60 @@
     mappings.forEach(([id, obj, key]) => {
       const el = document.getElementById(id);
       if (!el) return;
-      el.value = obj[key] || "";
-      el.oninput = () => {
+      el.value = obj[key] || (key === "portraitFit" ? "cover" : "");
+      const handler = () => {
         obj[key] = el.value;
-        if (id === "f-portraitUrl" || id === "f-portraitMonogram") updatePortraitPreview();
+        if (id === "f-portraitMonogram" || id === "f-portraitFit") updatePortraitPreview();
         markDirty(true);
       };
+      el.oninput = handler;
+      el.onchange = handler;
     });
+
+    // Keep URL inputs clean (don't dump 80KB base64 strings into single-line inputs)
+    const portraitUrlInp = document.getElementById("f-portraitUrl");
+    if (portraitUrlInp) {
+      portraitUrlInp.value = /^data:/i.test(p.portraitUrl || "") ? "" : (p.portraitUrl || "");
+      portraitUrlInp.oninput = () => {
+        p.portraitUrl = portraitUrlInp.value.trim();
+        updatePortraitPreview();
+        markDirty(true);
+      };
+    }
+
+    const cvUrlInp = document.getElementById("f-cvUrl");
+    if (cvUrlInp) {
+      cvUrlInp.value = /^data:/i.test(p.cvUrl || "") ? "[Uploaded PDF Attached]" : (p.cvUrl || "");
+      cvUrlInp.oninput = () => {
+        if (cvUrlInp.value !== "[Uploaded PDF Attached]") {
+          p.cvUrl = cvUrlInp.value.trim();
+          markDirty(true);
+        }
+      };
+    }
 
     updatePortraitPreview();
   }
 
   function updatePortraitPreview() {
     const box = document.getElementById("admin-portrait-preview");
+    const statusPill = document.getElementById("portrait-status-pill");
     if (!box) return;
     const url = state.profile && state.profile.portraitUrl;
+    const fit = (state.profile && state.profile.portraitFit) || "cover";
     if (url) {
-      box.innerHTML = `<img src="${esc(url)}" alt="Portrait preview" />`;
+      box.innerHTML = `<img src="${esc(url)}" alt="Portrait preview" style="object-fit:${esc(fit)};" />`;
+      if (statusPill) {
+        statusPill.textContent = /^data:/i.test(url) ? "✓ Uploaded photo attached" : "✓ Linked photo active";
+      }
     } else {
       box.textContent = (state.profile && state.profile.portraitMonogram) || "M.S.";
+      if (statusPill) statusPill.textContent = "";
     }
   }
 
   /* ------------------------------------------------------------------------
-     REPEATERS: CAPABILITIES, PROJECTS, EXPERIENCE, FOUNDATIONS, SOCIALS
+     REPEATERS
      ------------------------------------------------------------------------ */
   function moveItem(arr, idx, dir) {
     const target = idx + dir;
@@ -203,14 +227,15 @@
     const wrap = document.getElementById("works-editor-list");
     if (!wrap) return;
 
-    // Renumber sequentially 01, 02...
     list.forEach((w, i) => {
       w.number = String(i + 1).padStart(2, "0");
     });
 
     wrap.innerHTML = list
-      .map(
-        (w, i) => `
+      .map((w, i) => {
+        const isUploadedImg = /^data:/i.test(w.image || "");
+        const displayImgVal = isUploadedImg ? "[Uploaded Image Attached]" : (w.image || "");
+        return `
       <div class="repeater-item" data-idx="${i}">
         <div class="repeater-bar">
           <div class="repeater-title">
@@ -265,19 +290,20 @@
           </div>
 
           <div class="field">
-            <label>Project Thumbnail Image (Upload or URL)</label>
+            <label>Project Thumbnail Image</label>
             <div style="display: flex; gap: 0.45rem;">
-              <input type="text" data-k="image" value="${esc(w.image || "")}" placeholder="Leave empty for minimal animated graphic" />
-              <label class="btn btn-sm" style="white-space: nowrap; cursor: pointer;">
+              <input type="text" data-work-img-url="${i}" value="${esc(displayImgVal)}" placeholder="Empty = animated schematic" />
+              <span class="btn btn-sm" style="white-space: nowrap;">
                 Upload
-                <input type="file" data-work-img="${i}" accept="image/*" hidden />
-              </label>
+                <input type="file" class="file-overlay-input" data-work-img="${i}" accept="image/*" />
+              </span>
+              ${w.image ? `<button type="button" class="btn btn-sm btn-danger" data-clear-work-img="${i}">✕</button>` : ""}
             </div>
           </div>
 
           <div class="field">
             <label>Optional Loop Video URL (.mp4 / .webm)</label>
-            <input type="text" data-k="video" value="${esc(w.video || "")}" placeholder="Optional silent preview video path/URL" />
+            <input type="text" data-k="video" value="${esc(w.video || "")}" placeholder="Optional silent preview video URL" />
           </div>
 
           <div class="field">
@@ -290,13 +316,31 @@
             <input type="text" data-k="linkLabel" value="${esc(w.linkLabel || "View Project ↗")}" />
           </div>
         </div>
-      </div>`
-      )
+      </div>`;
+      })
       .join("");
 
     bindRepeaterEvents(wrap, list, renderWorks);
 
-    // Bind project image upload inputs
+    wrap.querySelectorAll("[data-work-img-url]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        const idx = Number(inp.getAttribute("data-work-img-url"));
+        if (inp.value !== "[Uploaded Image Attached]") {
+          list[idx].image = inp.value.trim();
+          markDirty(true);
+        }
+      });
+    });
+
+    wrap.querySelectorAll("[data-clear-work-img]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-clear-work-img"));
+        list[idx].image = "";
+        markDirty(true);
+        renderWorks();
+      });
+    });
+
     wrap.querySelectorAll("[data-work-img]").forEach((inp) => {
       inp.addEventListener("change", async (e) => {
         const file = e.target.files && e.target.files[0];
@@ -307,7 +351,7 @@
           list[idx].image = dataUrl;
           markDirty(true);
           renderWorks();
-          notify("Project thumbnail uploaded");
+          notify("Project image uploaded");
         } catch (_) {
           notify("Could not process image");
         }
@@ -363,6 +407,48 @@
     f.languages = f.languages || [];
     f.certifications = f.certifications || [];
 
+    const langWrap = document.getElementById("lang-editor-list");
+    if (langWrap) {
+      langWrap.innerHTML = f.languages
+        .map(
+          (l, i) => `
+        <div class="repeater-item" data-idx="${i}">
+          <div class="repeater-bar">
+            <div class="repeater-title">${esc(l.name || "Language")} (${esc(l.badge || "")} · ${Number(l.percent) || 80}%)</div>
+            <div class="repeater-controls">
+              <button type="button" class="btn btn-sm" data-act="up">↑</button>
+              <button type="button" class="btn btn-sm" data-act="down">↓</button>
+              <button type="button" class="btn btn-sm btn-danger" data-act="del">Delete</button>
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label>Language Name</label>
+              <input type="text" data-k="name" value="${esc(l.name || "")}" placeholder="English" />
+            </div>
+            <div class="field">
+              <label>Native Script / Code</label>
+              <input type="text" data-k="nativeScript" value="${esc(l.nativeScript || "")}" placeholder="کوردی / EN / العربية" />
+            </div>
+            <div class="field">
+              <label>Ring Center Badge (CEFR)</label>
+              <input type="text" data-k="badge" value="${esc(l.badge || "")}" placeholder="NATIVE / C1 / B2" />
+            </div>
+            <div class="field">
+              <label>Fluency Ring Percentage (5–100)</label>
+              <input type="number" min="5" max="100" data-k-num="percent" value="${Number(l.percent) || 80}" />
+            </div>
+            <div class="field full">
+              <label>Fluency Subtitle</label>
+              <input type="text" data-k="level" value="${esc(l.level || "")}" placeholder="Advanced Professional" />
+            </div>
+          </div>
+        </div>`
+        )
+        .join("");
+      bindRepeaterEvents(langWrap, f.languages, renderFoundations);
+    }
+
     const eduWrap = document.getElementById("edu-editor-list");
     if (eduWrap) {
       eduWrap.innerHTML = f.education
@@ -391,50 +477,32 @@
       bindRepeaterEvents(eduWrap, f.education, renderFoundations);
     }
 
-    const langWrap = document.getElementById("lang-editor-list");
-    if (langWrap) {
-      langWrap.innerHTML = f.languages
-        .map(
-          (l, i) => `
-        <div class="repeater-item" data-idx="${i}">
-          <div class="field-grid" style="align-items: end;">
-            <div class="field">
-              <label>Language</label>
-              <input type="text" data-k="name" value="${esc(l.name || "")}" />
-            </div>
-            <div class="field">
-              <label>Proficiency Level</label>
-              <div style="display: flex; gap: 0.45rem;">
-                <input type="text" data-k="level" value="${esc(l.level || "")}" />
-                <button type="button" class="btn btn-sm btn-danger" data-act="del">✕</button>
-              </div>
-            </div>
-          </div>
-        </div>`
-        )
-        .join("");
-      bindRepeaterEvents(langWrap, f.languages, renderFoundations);
-    }
-
     const certWrap = document.getElementById("cert-editor-list");
     if (certWrap) {
       certWrap.innerHTML = f.certifications
         .map(
           (c, i) => `
         <div class="repeater-item" data-idx="${i}">
-          <div class="field-grid" style="align-items: end;">
+          <div class="repeater-bar">
+            <div class="repeater-title">${esc(c.name || "Certification")}</div>
+            <div class="repeater-controls">
+              <button type="button" class="btn btn-sm" data-act="up">↑</button>
+              <button type="button" class="btn btn-sm" data-act="down">↓</button>
+              <button type="button" class="btn btn-sm btn-danger" data-act="del">✕</button>
+            </div>
+          </div>
+          <div class="field-grid">
             <div class="field">
-              <label>Certification / Volunteering</label>
+              <label>Certification / Organization</label>
               <input type="text" data-k="name" value="${esc(c.name || "")}" />
             </div>
             <div class="field">
-              <label>Organization / Year</label>
-              <div style="display: flex; gap: 0.45rem;">
-                <input type="text" data-k="issuer" value="${esc(c.issuer || "")}" />
-                <button type="button" class="btn btn-sm" data-act="up">↑</button>
-                <button type="button" class="btn btn-sm" data-act="down">↓</button>
-                <button type="button" class="btn btn-sm btn-danger" data-act="del">✕</button>
-              </div>
+              <label>Issuer / Year</label>
+              <input type="text" data-k="issuer" value="${esc(c.issuer || "")}" />
+            </div>
+            <div class="field">
+              <label>Badge Tag (Optional)</label>
+              <input type="text" data-k="tag" value="${esc(c.tag || "")}" placeholder="AI / ICT / MEDIA" />
             </div>
           </div>
         </div>`
@@ -455,13 +523,13 @@
       <div class="repeater-item" data-idx="${i}">
         <div class="field-grid" style="align-items: end;">
           <div class="field">
-            <label>Display Label</label>
-            <input type="text" data-k="label" value="${esc(s.label || "")}" placeholder="LinkedIn ↗" />
+            <label>Platform Name</label>
+            <input type="text" data-k="label" value="${esc(s.label || "")}" placeholder="LinkedIn / Instagram / GitHub" />
           </div>
           <div class="field">
-            <label>URL / mailto: / tel:</label>
+            <label>Profile URL</label>
             <div style="display: flex; gap: 0.45rem;">
-              <input type="text" data-k="url" value="${esc(s.url || "")}" placeholder="https://..." />
+              <input type="url" data-k="url" value="${esc(s.url || "")}" placeholder="https://..." />
               <button type="button" class="btn btn-sm" data-act="up">↑</button>
               <button type="button" class="btn btn-sm" data-act="down">↓</button>
               <button type="button" class="btn btn-sm btn-danger" data-act="del">✕</button>
@@ -484,6 +552,13 @@
       box.querySelectorAll("[data-k]").forEach((inp) => {
         inp.addEventListener("input", () => {
           item[inp.getAttribute("data-k")] = inp.value;
+          markDirty(true);
+        });
+      });
+
+      box.querySelectorAll("[data-k-num]").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          item[inp.getAttribute("data-k-num")] = Math.max(5, Math.min(100, Number(inp.value) || 0));
           markDirty(true);
         });
       });
@@ -531,9 +606,6 @@
     });
   }
 
-  /* ------------------------------------------------------------------------
-     RENDER ALL & BIND STUDIO CONTROLS
-     ------------------------------------------------------------------------ */
   function renderAll() {
     bindSimpleFields();
     renderCapabilities();
@@ -559,7 +631,6 @@
     state = await window.PortfolioStore.load();
     renderAll();
 
-    // Tab switching
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const target = btn.getAttribute("data-tab");
@@ -568,7 +639,7 @@
       });
     });
 
-    // Portrait Upload
+    // Portrait Photo Upload
     const portraitInp = document.getElementById("portrait-file-input");
     if (portraitInp) {
       portraitInp.addEventListener("change", async (e) => {
@@ -577,12 +648,13 @@
         try {
           const dataUrl = await compressImageFile(file, 1100, 0.88);
           state.profile.portraitUrl = dataUrl;
-          document.getElementById("f-portraitUrl").value = dataUrl;
+          const urlBox = document.getElementById("f-portraitUrl");
+          if (urlBox) urlBox.value = "";
           updatePortraitPreview();
           markDirty(true);
-          notify("Portrait photo ready — click Save Changes");
+          notify("Profile photo attached — tap Save Changes!");
         } catch (_) {
-          notify("Could not read image file");
+          notify("Could not process image file");
         }
       });
     }
@@ -591,7 +663,8 @@
     if (removePortraitBtn) {
       removePortraitBtn.addEventListener("click", () => {
         state.profile.portraitUrl = "";
-        document.getElementById("f-portraitUrl").value = "";
+        const urlBox = document.getElementById("f-portraitUrl");
+        if (urlBox) urlBox.value = "";
         updatePortraitPreview();
         markDirty(true);
       });
@@ -606,16 +679,17 @@
         try {
           const dataUrl = await readFileAsDataURL(file);
           state.profile.cvUrl = dataUrl;
-          document.getElementById("f-cvUrl").value = dataUrl;
+          const cvBox = document.getElementById("f-cvUrl");
+          if (cvBox) cvBox.value = "[Uploaded PDF Attached]";
           markDirty(true);
-          notify("CV PDF attached — click Save Changes");
+          notify("CV PDF attached — tap Save Changes!");
         } catch (_) {
           notify("Could not attach PDF");
         }
       });
     }
 
-    // Add buttons
+    // Add item handlers
     document.getElementById("add-cap-btn").addEventListener("click", () => {
       state.about.capabilities.push({
         id: "cap-" + Date.now(),
@@ -663,38 +737,43 @@
       renderExperience();
     });
 
+    document.getElementById("add-lang-btn").addEventListener("click", () => {
+      state.foundations.languages.push({
+        name: "New Language",
+        nativeScript: "LG",
+        badge: "B2",
+        level: "Upper Intermediate",
+        percent: 75
+      });
+      markDirty(true);
+      renderFoundations();
+    });
+
     document.getElementById("add-edu-btn").addEventListener("click", () => {
       state.foundations.education.push({ degree: "Degree / Program", school: "Institution · Year" });
       markDirty(true);
       renderFoundations();
     });
 
-    document.getElementById("add-lang-btn").addEventListener("click", () => {
-      state.foundations.languages.push({ name: "Language", level: "Level" });
-      markDirty(true);
-      renderFoundations();
-    });
-
     document.getElementById("add-cert-btn").addEventListener("click", () => {
-      state.foundations.certifications.push({ name: "Certification Name", issuer: "Organization" });
+      state.foundations.certifications.push({ name: "Certification Name", issuer: "Organization", tag: "CERT" });
       markDirty(true);
       renderFoundations();
     });
 
     document.getElementById("add-social-btn").addEventListener("click", () => {
-      state.contact.socials.push({ label: "Platform ↗", url: "https://" });
+      state.contact.socials.push({ label: "Instagram", url: "https://" });
       markDirty(true);
       renderSocials();
     });
 
-    // Save Live (IndexedDB + LocalStorage sync)
+    // Save Live
     document.getElementById("save-live-btn").addEventListener("click", async () => {
       await window.PortfolioStore.save(state);
       markDirty(false);
       notify("Saved! Live portfolio updated.");
     });
 
-    // Ctrl/Cmd + S shortcut
     window.addEventListener("keydown", async (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();
@@ -704,13 +783,13 @@
       }
     });
 
-    // Download permanent config.js
+    // Export permanent config.js
     document.getElementById("export-config-btn").addEventListener("click", async () => {
       await window.PortfolioStore.save(state);
       markDirty(false);
       const jsContent = window.PortfolioStore.generateConfigJs(state);
       downloadFile("config.js", jsContent, "application/javascript;charset=utf-8");
-      notify("Downloaded config.js — place inside js/config.js");
+      notify("Downloaded config.js — upload to js/config.js");
     });
 
     // JSON Backup Export & Import
@@ -737,7 +816,6 @@
       reader.readAsText(file);
     });
 
-    // Factory Reset
     document.getElementById("reset-defaults-btn").addEventListener("click", async () => {
       if (!confirm("Reset all edits back to the original config.js defaults?")) return;
       state = await window.PortfolioStore.reset();

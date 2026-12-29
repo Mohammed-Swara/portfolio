@@ -1,9 +1,8 @@
 /**
  * MOHAMMED SWARA — PORTFOLIO MASTER CONTENT & 3D CONFIG
  * =====================================================
- * All text, photos, projects, experience, education, and links live here.
- * You can edit everything visually in `admin.html` and click
- * "Download config.js" to update this file permanently.
+ * Every text, profile photo, contact phone/WhatsApp number, language gauge,
+ * project, job role, and social link lives here and is editable in `admin.html`.
  */
 
 window.PORTFOLIO_CONFIG = {
@@ -17,6 +16,7 @@ window.PORTFOLIO_CONFIG = {
     secondaryCtaText: "Get in touch",
     cvButtonText: "Download CV",
     portraitUrl: "",
+    portraitFit: "cover",
     portraitCaptionTopLeft: "Portrait",
     portraitCaptionTopRight: "Erbil, IQ",
     portraitMonogram: "M.S.",
@@ -229,7 +229,7 @@ window.PORTFOLIO_CONFIG = {
 
   experienceSection: {
     sectionLabel: "03 — Experience",
-    heading: "Career *trajectory* & education."
+    heading: "Career *trajectory* & global fluency."
   },
 
   experience: [
@@ -292,6 +292,38 @@ window.PORTFOLIO_CONFIG = {
   ],
 
   foundations: {
+    languagesTitle: "Spoken Languages",
+    languagesSubtitle: "Multilingual fluency across 4 regional & international languages",
+    languages: [
+      {
+        name: "Kurdish",
+        nativeScript: "کوردی",
+        badge: "NATIVE",
+        level: "Native Mother Tongue",
+        percent: 100
+      },
+      {
+        name: "English",
+        nativeScript: "EN",
+        badge: "C1",
+        level: "Advanced Professional",
+        percent: 92
+      },
+      {
+        name: "Arabic",
+        nativeScript: "العربية",
+        badge: "B2",
+        level: "Upper Intermediate",
+        percent: 76
+      },
+      {
+        name: "Persian",
+        nativeScript: "فارسی",
+        badge: "A2",
+        level: "Elementary Conversational",
+        percent: 42
+      }
+    ],
     educationTitle: "Education",
     education: [
       {
@@ -299,32 +331,26 @@ window.PORTFOLIO_CONFIG = {
         school: "Koya University · 2021 — 2025"
       }
     ],
-    languagesTitle: "Languages",
-    languages: [
-      { name: "Kurdish", level: "Native" },
-      { name: "English", level: "C1 (Advanced)" },
-      { name: "Arabic", level: "B2 (Upper Intermediate)" },
-      { name: "Persian", level: "A2 (Elementary)" }
-    ],
-    certificationsTitle: "Certifications & Civic Work",
+    certificationsTitle: "Certifications & Civic Leadership",
     certifications: [
-      { name: "Falcon Hackathon", issuer: "Lablab AI" },
-      { name: "Huawei ICT Certified", issuer: "2023–2024" },
-      { name: "Journalism, Video & Photo", issuer: "Lenus" },
-      { name: "TOT International", issuer: "PPO & Qatar/Kurdistan Debate" },
-      { name: "OIC Step Up & Certified Environmentalist", issuer: "UKH" }
+      { name: "Falcon Hackathon", issuer: "Lablab AI", tag: "AI" },
+      { name: "Huawei ICT Competition Certified", issuer: "2023–2024", tag: "ICT" },
+      { name: "Journalism, Videography & Photography", issuer: "Lenus Organization", tag: "MEDIA" },
+      { name: "TOT International Certified", issuer: "PPO & Qatar/Kurdistan Debate", tag: "LEADERSHIP" },
+      { name: "OIC Step Up & Certified Environmentalist", issuer: "UKH + Iraq Government", tag: "CIVIC" }
     ]
   },
 
   contact: {
     sectionLabel: "04 — Contact",
-    heading: "Let’s talk about *engineering*, creative motion, or operations.",
+    heading: "Let’s build *next-level* software, motion, or operations.",
     email: "mohammed.r.swara@gmail.com",
+    phone: "+964 776 097 86 83",
+    whatsapp: "+964 776 097 86 83",
+    location: "Erbil, Kurdistan — Iraq",
     socials: [
-      { label: "LinkedIn ↗", url: "https://iq.linkedin.com/in/mohammed-swara-3a4673182" },
-      { label: "GitHub ↗", url: "https://github.com/Mohammed-Swara" },
-      { label: "+964 776 097 86 83", url: "tel:+9647760978683" },
-      { label: "Send Email ↗", url: "mailto:mohammed.r.swara@gmail.com" }
+      { label: "LinkedIn", url: "https://iq.linkedin.com/in/mohammed-swara-3a4673182" },
+      { label: "GitHub", url: "https://github.com/Mohammed-Swara" }
     ],
     footerLeft: "© 2026 Mohammed Swara",
     footerRight: "Erbil, Iraq · Open to Global & US Relocation"

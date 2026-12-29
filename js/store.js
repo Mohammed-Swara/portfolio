@@ -1,9 +1,6 @@
 /**
  * MOHAMMED SWARA — SHARED CONTENT STORAGE LAYER (IndexedDB + LocalStorage + Config)
  * =================================================================================
- * Powers instant live editing between `admin.html` and `index.html` (including
- * high-res uploaded portrait & project photos without hitting 5MB localStorage limits)
- * AND generates downloadable `config.js` files for permanent static hosting / APK builds.
  */
 
 (function () {
@@ -12,10 +9,52 @@
   const DB_NAME = "MohammedSwaraPortfolioDB";
   const STORE_NAME = "content";
   const RECORD_KEY = "active_portfolio_data";
-  const LS_FALLBACK_KEY = "ms_portfolio_content_v1";
+  const LS_FALLBACK_KEY = "ms_portfolio_content_v2";
 
   function deepClone(obj) {
     return JSON.parse(JSON.stringify(obj));
+  }
+
+  function normalizeLoadedData(defaults, saved) {
+    if (!saved || typeof saved !== "object") return defaults;
+    const merged = Object.assign(deepClone(defaults), saved);
+    merged.profile = Object.assign(deepClone(defaults.profile || {}), saved.profile || {});
+    merged.about = Object.assign(deepClone(defaults.about || {}), saved.about || {});
+    merged.contact = Object.assign(deepClone(defaults.contact || {}), saved.contact || {});
+    merged.foundations = Object.assign(deepClone(defaults.foundations || {}), saved.foundations || {});
+    merged.background3D = deepClone(defaults.background3D || {});
+
+    // Upgrade legacy language objects ({ name, level }) to rich radial-ring schema
+    const defaultLangMap = {
+      kurdish: { nativeScript: "کوردی", badge: "NATIVE", percent: 100 },
+      english: { nativeScript: "EN", badge: "C1", percent: 92 },
+      arabic: { nativeScript: "العربية", badge: "B2", percent: 76 },
+      persian: { nativeScript: "فارسی", badge: "A2", percent: 42 }
+    };
+
+    if (Array.isArray(merged.foundations.languages)) {
+      merged.foundations.languages = merged.foundations.languages.map((l) => {
+        const key = String(l.name || "").trim().toLowerCase();
+        const fb = defaultLangMap[key] || { nativeScript: (l.name || "LG").slice(0, 2).toUpperCase(), badge: "PRO", percent: 80 };
+        const pct = typeof l.percent === "number" && !isNaN(l.percent) ? l.percent : Number(l.percent || fb.percent);
+        return {
+          name: l.name || "Language",
+          nativeScript: l.nativeScript || fb.nativeScript,
+          badge: l.badge || fb.badge,
+          level: l.level || "",
+          percent: Math.max(5, Math.min(100, isNaN(pct) ? fb.percent : pct))
+        };
+      });
+    }
+
+    // Strip duplicate tel:/mailto: from generic socials if now displayed as dedicated contact cards
+    if (Array.isArray(merged.contact.socials)) {
+      merged.contact.socials = merged.contact.socials.filter(
+        (s) => s && s.url && !/^tel:|^mailto:/i.test(s.url)
+      );
+    }
+
+    return merged;
   }
 
   function openDB() {
@@ -49,17 +88,13 @@
       });
       db.close();
       if (saved && typeof saved === "object") {
-        // Preserve code-only background3D from config.js while applying all content edits
-        saved.background3D = defaults.background3D;
-        return Object.assign(defaults, saved);
+        return normalizeLoadedData(defaults, saved);
       }
     } catch (e) {
       try {
         const raw = localStorage.getItem(LS_FALLBACK_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw);
-          parsed.background3D = defaults.background3D;
-          return Object.assign(defaults, parsed);
+          return normalizeLoadedData(defaults, JSON.parse(raw));
         }
       } catch (_) {}
     }
@@ -68,7 +103,6 @@
 
   async function saveContent(data) {
     const payload = deepClone(data);
-    // Keep code-only 3D config intact from window.PORTFOLIO_CONFIG
     if (window.PORTFOLIO_CONFIG && window.PORTFOLIO_CONFIG.background3D) {
       payload.background3D = deepClone(window.PORTFOLIO_CONFIG.background3D);
     }
@@ -86,7 +120,6 @@
       localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(payload));
     }
 
-    // Broadcast change so open tabs refresh live
     try {
       localStorage.setItem("ms_portfolio_updated_at", String(Date.now()));
     } catch (_) {}
@@ -126,10 +159,6 @@
     );
   }
 
-  /**
-   * Formats plain text securely while converting *italic* markers into
-   * editorial `<span class="serif">italic</span>` spans.
-   */
   function formatRichHeading(text) {
     const div = document.createElement("div");
     div.textContent = text || "";

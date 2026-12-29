@@ -204,51 +204,32 @@
         .join("");
     }
 
-    // Eye-Catching Spoken Languages Bento Showcase (SVG Radial Rings + 5-Segment Signal Meter)
+    // Clean, Sharp 4-Column Architectural Spoken Languages Strip (Zero messy rings or watermarks)
     const langHeading = document.getElementById("languages-heading");
     if (langHeading) langHeading.textContent = found.languagesTitle || "Spoken Languages";
 
     const langs = Array.isArray(found.languages) ? found.languages : [];
-    const langCountPill = document.getElementById("languages-count-pill");
-    if (langCountPill) {
-      const cnt = String(langs.length).padStart(2, "0");
-      langCountPill.textContent = `${cnt} ${langs.length === 1 ? "Language" : "Languages"}`;
-    }
-
     const langGrid = document.getElementById("languages-cards-grid");
     if (langGrid) {
-      const circumference = 175.93; // 2 * PI * 28
       langGrid.innerHTML = langs
-        .map((l) => {
+        .map((l, i) => {
           const pct = Math.max(5, Math.min(100, Number(l.percent) || 80));
-          const offset = (circumference * (1 - pct / 100)).toFixed(1);
-          const litBars = Math.max(1, Math.round((pct / 100) * 5));
-          const script = l.nativeScript || (l.name || "").slice(0, 2).toUpperCase();
           const badge = l.badge || pct + "%";
-
-          let segs = "";
-          for (let s = 1; s <= 5; s++) {
-            segs += `<span class="lang-seg${s <= litBars ? " is-on" : ""}"></span>`;
-          }
+          const idx = String(i + 1).padStart(2, "0");
 
           return `
             <div class="lang-card">
-              <span class="lang-watermark" aria-hidden="true">${esc(script)}</span>
-              <div class="lang-card-top">
-                <div class="lang-ring-wrap">
-                  <svg class="lang-ring-svg" viewBox="0 0 66 66" aria-hidden="true">
-                    <circle class="lang-ring-track" cx="33" cy="33" r="28"></circle>
-                    <circle class="lang-ring-progress" cx="33" cy="33" r="28" style="--target-offset: ${offset};"></circle>
-                  </svg>
-                  <div class="lang-ring-badge">${esc(badge)}</div>
-                </div>
-                <div class="lang-meta">
-                  <span class="lang-script-tag">${esc(script)} · ${pct}%</span>
-                  <h4>${esc(l.name)}</h4>
-                </div>
+              <div class="lang-top-row">
+                <span class="lang-idx">${idx}</span>
+                <span class="lang-cefr-tag">${esc(badge)}</span>
               </div>
-              <div class="lang-level-desc">${esc(l.level || "")}</div>
-              <div class="lang-segments" aria-hidden="true">${segs}</div>
+              <div>
+                <div class="lang-name">${esc(l.name)}</div>
+                <div class="lang-level-desc">${esc(l.level || "")}</div>
+              </div>
+              <div class="lang-line-track" aria-hidden="true">
+                <div class="lang-line-fill" style="width: ${pct}%;"></div>
+              </div>
             </div>`;
         })
         .join("");

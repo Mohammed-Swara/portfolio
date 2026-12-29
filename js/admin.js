@@ -414,7 +414,7 @@
           (l, i) => `
         <div class="repeater-item" data-idx="${i}">
           <div class="repeater-bar">
-            <div class="repeater-title">${esc(l.name || "Language")} (${esc(l.badge || "")} · ${Number(l.percent) || 80}%)</div>
+            <div class="repeater-title">${esc(l.name || "Language")} (${esc(l.badge || "")})</div>
             <div class="repeater-controls">
               <button type="button" class="btn btn-sm" data-act="up">↑</button>
               <button type="button" class="btn btn-sm" data-act="down">↓</button>
@@ -427,20 +427,16 @@
               <input type="text" data-k="name" value="${esc(l.name || "")}" placeholder="English" />
             </div>
             <div class="field">
-              <label>Native Script / Code</label>
-              <input type="text" data-k="nativeScript" value="${esc(l.nativeScript || "")}" placeholder="کوردی / EN / العربية" />
+              <label>Level Tag (Top-Right)</label>
+              <input type="text" data-k="badge" value="${esc(l.badge || "")}" placeholder="NATIVE / C1 / B2 / A2" />
             </div>
             <div class="field">
-              <label>Ring Center Badge (CEFR)</label>
-              <input type="text" data-k="badge" value="${esc(l.badge || "")}" placeholder="NATIVE / C1 / B2" />
-            </div>
-            <div class="field">
-              <label>Fluency Ring Percentage (5–100)</label>
-              <input type="number" min="5" max="100" data-k-num="percent" value="${Number(l.percent) || 80}" />
-            </div>
-            <div class="field full">
-              <label>Fluency Subtitle</label>
+              <label>Subtitle</label>
               <input type="text" data-k="level" value="${esc(l.level || "")}" placeholder="Advanced Professional" />
+            </div>
+            <div class="field">
+              <label>Bottom Line Bar % (5–100)</label>
+              <input type="number" min="5" max="100" data-k-num="percent" value="${Number(l.percent) || 80}" />
             </div>
           </div>
         </div>`

@@ -126,12 +126,26 @@
       el.onchange = handler;
     });
 
+    // Show/Hide Opening Page Photo Card Toggle
+    const showPortraitChk = document.getElementById("f-showPortrait");
+    if (showPortraitChk) {
+      showPortraitChk.checked = Boolean(p.showPortrait);
+      showPortraitChk.onchange = () => {
+        p.showPortrait = showPortraitChk.checked;
+        markDirty(true);
+      };
+    }
+
     // Keep URL inputs clean (don't dump 80KB base64 strings into single-line inputs)
     const portraitUrlInp = document.getElementById("f-portraitUrl");
     if (portraitUrlInp) {
       portraitUrlInp.value = /^data:/i.test(p.portraitUrl || "") ? "" : (p.portraitUrl || "");
       portraitUrlInp.oninput = () => {
         p.portraitUrl = portraitUrlInp.value.trim();
+        if (p.portraitUrl && showPortraitChk && !showPortraitChk.checked) {
+          p.showPortrait = true;
+          showPortraitChk.checked = true;
+        }
         updatePortraitPreview();
         markDirty(true);
       };
@@ -146,6 +160,36 @@
           markDirty(true);
         }
       };
+    }
+
+    // Opening Page Bottom 3-Column Highlight Strip Editor
+    const hlWrap = document.getElementById("hero-highlights-editor");
+    if (hlWrap) {
+      if (!Array.isArray(p.heroHighlights) || !p.heroHighlights.length) {
+        p.heroHighlights = [
+          { kicker: "01 // Engineering", text: "BEng Electronic & Software · Python, JS & Linux" },
+          { kicker: "02 // AI & Motion", text: "Creator of Trendly · Broadcast & AI 3D Video at Yariga" },
+          { kicker: "03 // Operations", text: "Workflow SOPs, Product QA & Cross-Team Liaison" }
+        ];
+      }
+      hlWrap.innerHTML = p.heroHighlights
+        .map(
+          (h, idx) => `
+          <div class="repeater-item" data-idx="${idx}">
+            <div class="field-grid">
+              <div class="field">
+                <label>Column ${idx + 1} Kicker</label>
+                <input type="text" data-k="kicker" value="${esc(h.kicker || "")}" />
+              </div>
+              <div class="field">
+                <label>Column ${idx + 1} Summary</label>
+                <input type="text" data-k="text" value="${esc(h.text || "")}" />
+              </div>
+            </div>
+          </div>`
+        )
+        .join("");
+      bindRepeaterEvents(hlWrap, p.heroHighlights, bindSimpleFields);
     }
 
     updatePortraitPreview();
@@ -644,11 +688,14 @@
         try {
           const dataUrl = await compressImageFile(file, 1100, 0.88);
           state.profile.portraitUrl = dataUrl;
+          state.profile.showPortrait = true;
+          const showChk = document.getElementById("f-showPortrait");
+          if (showChk) showChk.checked = true;
           const urlBox = document.getElementById("f-portraitUrl");
           if (urlBox) urlBox.value = "";
           updatePortraitPreview();
           markDirty(true);
-          notify("Profile photo attached — tap Save Changes!");
+          notify("Profile photo attached & Photo Card turned ON — tap Save Changes!");
         } catch (_) {
           notify("Could not process image file");
         }

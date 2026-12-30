@@ -83,9 +83,17 @@
       }
     }
 
-    // Portrait Frame
+    // Portrait Frame (Supports ON/OFF Toggle from Admin Studio)
+    const heroStage = document.getElementById("hero-stage");
     const portraitCard = document.getElementById("portrait-card");
+    const showPortrait = Boolean(p.showPortrait);
+
+    if (heroStage) {
+      heroStage.classList.toggle("has-portrait", showPortrait);
+    }
+
     if (portraitCard) {
+      portraitCard.hidden = !showPortrait;
       const existingImg = portraitCard.querySelector("img.portrait-photo");
       if (existingImg) existingImg.remove();
 
@@ -116,6 +124,20 @@
         }
         portraitCard.appendChild(img);
       }
+    }
+
+    // Hero Bottom 3-Column Highlights Strip
+    const heroStrip = document.getElementById("hero-highlights-strip");
+    if (heroStrip && Array.isArray(p.heroHighlights) && p.heroHighlights.length) {
+      heroStrip.innerHTML = p.heroHighlights
+        .map(
+          (h) => `
+          <div class="hero-hl-cell">
+            <span class="hero-hl-kicker">${esc(h.kicker || "")}</span>
+            <span class="hero-hl-text">${esc(h.text || "")}</span>
+          </div>`
+        )
+        .join("");
     }
 
     // About Section

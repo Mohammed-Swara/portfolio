@@ -19,6 +19,13 @@
     if (!saved || typeof saved !== "object") return defaults;
     const merged = Object.assign(deepClone(defaults), saved);
     merged.profile = Object.assign(deepClone(defaults.profile || {}), saved.profile || {});
+    if (typeof saved.profile?.showPortrait !== "boolean") {
+      // Default to ON only if user has actually uploaded/linked a portrait photo, otherwise OFF
+      merged.profile.showPortrait = Boolean(merged.profile.portraitUrl);
+    }
+    if (!Array.isArray(merged.profile.heroHighlights) || !merged.profile.heroHighlights.length) {
+      merged.profile.heroHighlights = deepClone(defaults.profile.heroHighlights || []);
+    }
     merged.about = Object.assign(deepClone(defaults.about || {}), saved.about || {});
     merged.contact = Object.assign(deepClone(defaults.contact || {}), saved.contact || {});
     merged.foundations = Object.assign(deepClone(defaults.foundations || {}), saved.foundations || {});

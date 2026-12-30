@@ -1,20 +1,22 @@
 /**
  * MOHAMMED SWARA — PORTFOLIO MASTER CONTENT & 3D CONFIG
  * =====================================================
- * Every text, profile photo, contact phone/WhatsApp number, language gauge,
+ * Every text, photo card toggle, profile photo, contact number, language bar,
  * project, job role, and social link lives here and is editable in `admin.html`.
  */
 
 window.PORTFOLIO_CONFIG = {
   profile: {
     name: "Mohammed Swara",
-    availability: "Erbil, Iraq — Open to Global & US Relocation",
+    availability: "Erbil, Iraq — Available Worldwide & US Relocation",
     // Wrap any word/phrase in *asterisks* to style it in italic editorial serif
     roleHeadline: "Engineer, *visual storyteller* & systems thinker.",
-    bio: "I’m an Electronic & Software Engineering graduate working at the intersection of broadcast & AI-driven video production, Python and web development, and structured product operations.",
+    bio: "Electronic & Software Engineering graduate building AI content products, producing broadcast & 3D motion at Yariga, and designing resilient product workflows.",
     primaryCtaText: "Selected Work ↓",
     secondaryCtaText: "Get in touch",
     cvButtonText: "Download CV",
+    // Toggle the Hero Portrait Card ON or OFF anytime in admin.html
+    showPortrait: false,
     portraitUrl: "",
     portraitFit: "cover",
     portraitCaptionTopLeft: "Portrait",
@@ -22,7 +24,21 @@ window.PORTFOLIO_CONFIG = {
     portraitMonogram: "M.S.",
     portraitCaptionBottomLeft: "BEng Electronic & Software",
     portraitCaptionBottomRight: "2026",
-    cvUrl: ""
+    cvUrl: "",
+    heroHighlights: [
+      {
+        kicker: "01 // Engineering",
+        text: "BEng Electronic & Software · Python, JS & Linux"
+      },
+      {
+        kicker: "02 // AI & Motion",
+        text: "Creator of Trendly · Broadcast & AI 3D Video at Yariga"
+      },
+      {
+        kicker: "03 // Operations",
+        text: "Workflow SOPs, Product QA & Cross-Team Liaison"
+      }
+    ]
   },
 
   about: {
@@ -293,34 +309,29 @@ window.PORTFOLIO_CONFIG = {
 
   foundations: {
     languagesTitle: "Spoken Languages",
-    languagesSubtitle: "Multilingual fluency across 4 regional & international languages",
     languages: [
       {
         name: "Kurdish",
-        nativeScript: "کوردی",
         badge: "NATIVE",
-        level: "Native Mother Tongue",
+        level: "Native Speaker",
         percent: 100
       },
       {
         name: "English",
-        nativeScript: "EN",
         badge: "C1",
         level: "Advanced Professional",
         percent: 92
       },
       {
         name: "Arabic",
-        nativeScript: "العربية",
         badge: "B2",
         level: "Upper Intermediate",
         percent: 76
       },
       {
         name: "Persian",
-        nativeScript: "فارسی",
         badge: "A2",
-        level: "Elementary Conversational",
+        level: "Elementary",
         percent: 42
       }
     ],

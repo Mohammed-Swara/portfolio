@@ -83,10 +83,10 @@
       }
     }
 
-    // Portrait Frame (Supports ON/OFF Toggle from Admin Studio)
+    // Portrait Frame (Visible by default; toggled & edited in admin.html)
     const heroStage = document.getElementById("hero-stage");
     const portraitCard = document.getElementById("portrait-card");
-    const showPortrait = Boolean(p.showPortrait);
+    const showPortrait = p.showPortrait !== false;
 
     if (heroStage) {
       heroStage.classList.toggle("has-portrait", showPortrait);
@@ -431,7 +431,9 @@
           canvas,
           ctx: canvas.getContext("2d"),
           type: work.visualType || "minimalGrid",
-          hovered: false
+          hovered: false,
+          phase: 0,
+          speed: 0.65
         };
         activeCanvases.push(entry);
         card.addEventListener("mouseenter", () => { entry.hovered = true; });
@@ -501,11 +503,15 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. GENERATIVE CARD SCHEMATIC LOOP
+     3. GENERATIVE CARD SCHEMATIC LOOP (Continuous Phase Integration — Zero Jumps)
      ------------------------------------------------------------------------ */
   function startCanvasLoop() {
+    let lastNow = performance.now();
+
     function render(now) {
-      const t = now / 1000;
+      const dt = Math.min((now - lastNow) / 1000, 0.05);
+      lastNow = now;
+
       const isLight = document.documentElement.getAttribute("data-theme") === "light";
       const strokeMain = isLight ? "rgba(17,17,20,0.5)" : "rgba(245,244,240,0.48)";
       const strokeFaint = isLight ? "rgba(17,17,20,0.14)" : "rgba(245,244,240,0.12)";
@@ -513,6 +519,10 @@
 
       activeCanvases.forEach((item) => {
         const { canvas, ctx, type, hovered } = item;
+        const targetSpeed = hovered ? 1.65 : 0.65;
+        item.speed += (targetSpeed - item.speed) * 0.08;
+        item.phase += dt * item.speed;
+
         const rect = canvas.getBoundingClientRect();
         if (rect.bottom < -50 || rect.top > window.innerHeight + 50) return;
 
@@ -526,7 +536,7 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, w, h);
 
-        const time = t * (hovered ? 1.4 : 0.65);
+        const time = item.phase;
 
         if (type === "storyEngine") {
           const padX = w * 0.12;

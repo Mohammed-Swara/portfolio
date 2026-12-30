@@ -16,7 +16,7 @@ window.PORTFOLIO_CONFIG = {
     secondaryCtaText: "Get in touch",
     cvButtonText: "Download CV",
     // Toggle the Hero Portrait Card ON or OFF anytime in admin.html
-    showPortrait: false,
+    showPortrait: true,
     portraitUrl: "",
     portraitFit: "cover",
     portraitCaptionTopLeft: "Portrait",

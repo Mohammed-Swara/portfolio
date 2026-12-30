@@ -20,8 +20,7 @@
     const merged = Object.assign(deepClone(defaults), saved);
     merged.profile = Object.assign(deepClone(defaults.profile || {}), saved.profile || {});
     if (typeof saved.profile?.showPortrait !== "boolean") {
-      // Default to ON only if user has actually uploaded/linked a portrait photo, otherwise OFF
-      merged.profile.showPortrait = Boolean(merged.profile.portraitUrl);
+      merged.profile.showPortrait = true;
     }
     if (!Array.isArray(merged.profile.heroHighlights) || !merged.profile.heroHighlights.length) {
       merged.profile.heroHighlights = deepClone(defaults.profile.heroHighlights || []);

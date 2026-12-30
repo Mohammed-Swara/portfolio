@@ -33,7 +33,7 @@
 
   <header class="site-nav">
     <div class="nav-wrap">
-      <a href="#top" class="nav-name" title="Hold or triple-tap to open Content Editor">
+      <a href="#top" class="nav-name">
         <span class="nav-dot"></span>
         <span id="nav-profile-name">Mohammed Swara</span>
       </a>
@@ -60,7 +60,7 @@
          ==================================================================== -->
     <section class="hero" id="hero">
       <div class="container" style="width: 100%; flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
-        <div class="hero-stage" id="hero-stage">
+        <div class="hero-stage has-portrait" id="hero-stage">
           <div class="hero-copy">
             <div class="fade-rise availability-line">
               <span class="accent-dash" aria-hidden="true"></span>
@@ -90,8 +90,8 @@
             </div>
           </div>
 
-          <!-- Optional Portrait Frame (Toggled ON/OFF in admin.html) -->
-          <div class="portrait-card" id="portrait-card" hidden>
+          <!-- Portrait Frame (Editable in admin.html) -->
+          <div class="portrait-card" id="portrait-card">
             <div class="portrait-placeholder-top">
               <span id="portrait-tl">Portrait</span>
               <span id="portrait-tr">Erbil, IQ</span>
@@ -210,10 +210,7 @@
 
         <div class="site-footer">
           <span id="footer-left">© 2026 Mohammed Swara</span>
-          <div style="display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap;">
-            <span id="footer-right">Erbil, Iraq · Open to Global &amp; US Relocation</span>
-            <a href="./admin.html" class="admin-discreet-link" title="Open Content Studio (Shift+E)">✎ Edit Content</a>
-          </div>
+          <span id="footer-right">Erbil, Iraq · Open to Global &amp; US Relocation</span>
         </div>
       </div>
     </footer>

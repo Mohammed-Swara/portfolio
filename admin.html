@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Content Studio â€” Mohammed Swara Portfolio</title>
+  <title>Content Studio — Mohammed Swara Portfolio</title>
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -84,9 +84,9 @@
       font-family: var(--font-mono);
       font-size: 0.72rem;
       color: var(--muted);
-      padding: 0.22rem 0.65rem;
+      padding: 0.22rem 0.68rem;
       border: 1px solid var(--border);
-      border-radius: 0;
+      border-radius: 999px;
     }
 
     .save-state.is-dirty {
@@ -104,11 +104,11 @@
     .btn {
       position: relative;
       overflow: hidden;
-      padding: 0.56rem 1rem;
-      border-radius: 0;
+      padding: 0.56rem 1.05rem;
+      border-radius: 999px;
       border: 1px solid var(--border-strong);
       background: var(--panel);
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       font-weight: 500;
       cursor: pointer;
       display: inline-flex;
@@ -145,11 +145,10 @@
     }
 
     .btn-sm {
-      padding: 0.36rem 0.7rem;
-      font-size: 0.76rem;
+      padding: 0.36rem 0.78rem;
+      font-size: 0.75rem;
     }
 
-    /* Native Android WebView & iOS Safe File Input Overlay (never display:none) */
     .file-overlay-input {
       position: absolute;
       inset: 0;
@@ -178,14 +177,12 @@
       gap: 0.35rem;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 0;
       padding: 0.6rem;
     }
 
     .tab-btn {
       text-align: left;
       padding: 0.7rem 0.88rem;
-      border-radius: 0;
       border: none;
       background: transparent;
       color: var(--muted);
@@ -208,7 +205,6 @@
     .studio-help {
       margin-top: 0.75rem;
       padding: 0.9rem;
-      border-radius: 0;
       background: var(--panel-alt);
       border: 1px solid var(--border);
       font-size: 0.76rem;
@@ -232,10 +228,10 @@
       display: flex;
     }
 
+    /* Sharp-Edged Content Cards matching the live portfolio */
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 0;
       padding: 1.5rem;
       display: flex;
       flex-direction: column;
@@ -301,7 +297,6 @@
     select {
       width: 100%;
       padding: 0.68rem 0.82rem;
-      border-radius: 0;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--fg);
@@ -329,14 +324,12 @@
       flex-wrap: wrap;
       padding: 1.1rem;
       border: 1px dashed var(--border-strong);
-      border-radius: 0;
       background: var(--bg);
     }
 
     .photo-preview {
       width: 96px;
       height: 120px;
-      border-radius: 0;
       border: 1px solid var(--border);
       background: var(--panel-alt);
       overflow: hidden;
@@ -361,6 +354,26 @@
       color: var(--ok);
     }
 
+    .toggle-pill-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--panel-alt);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-pill-box input {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+    }
+
     .repeater-list {
       display: flex;
       flex-direction: column;
@@ -369,7 +382,6 @@
 
     .repeater-item {
       border: 1px solid var(--border);
-      border-radius: 0;
       background: var(--panel-alt);
       padding: 1.15rem;
       display: flex;
@@ -398,8 +410,8 @@
     .badge-featured {
       font-family: var(--font-mono);
       font-size: 0.64rem;
-      padding: 0.15rem 0.45rem;
-      border-radius: 0;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
       background: var(--accent-soft);
       color: var(--accent);
       border: 1px solid var(--accent);
@@ -434,8 +446,8 @@
       z-index: 120;
       background: var(--fg);
       color: var(--bg);
-      padding: 0.75rem 1.2rem;
-      border-radius: 0;
+      padding: 0.75rem 1.25rem;
+      border-radius: 999px;
       font-family: var(--font-mono);
       font-size: 0.75rem;
       opacity: 0;
@@ -481,9 +493,9 @@
     </div>
 
     <div class="topbar-actions">
-      <a href="./index.html" class="btn">â† Live Portfolio</a>
+      <a href="./index.html" class="btn">← Live Portfolio</a>
       <button type="button" class="btn" id="export-config-btn" title="Download updated js/config.js for permanent web/APK hosting">
-        â†“ Download config.js
+        ↓ Download config.js
       </button>
       <button type="button" class="btn btn-primary" id="save-live-btn">
         Save Changes
@@ -504,7 +516,7 @@
 
       <div class="studio-help">
         <strong>Instant &amp; Permanent Edits</strong>
-        Tap <b>Save Changes</b> to update your portfolio immediately on this phone or browser. Tap <b>â†“ Download config.js</b> and upload it to GitHub <code>js/config.js</code> to update your public site &amp; build a fresh APK.
+        Tap <b>Save Changes</b> to update your portfolio immediately on this phone or browser. Tap <b>↓ Download config.js</b> and upload it to GitHub <code>js/config.js</code> to update your public site &amp; build a fresh APK.
       </div>
     </aside>
 
@@ -514,9 +526,13 @@
         <div class="card">
           <div class="card-head">
             <div>
-              <h2>Profile Photo &amp; CV</h2>
-              <p>Choose a photo from your phone gallery or PCâ€”automatically resized and optimized.</p>
+              <h2>Photo Card Toggle, Portrait &amp; CV</h2>
+              <p>Switch the opening page Photo Card ON or OFF anytime, or upload a photo from your gallery.</p>
             </div>
+            <label class="toggle-pill-box">
+              <input type="checkbox" id="f-showPortrait" />
+              <span>Show Photo Card on Opening Page</span>
+            </label>
           </div>
 
           <div class="photo-uploader">
@@ -524,7 +540,7 @@
             <div style="display: flex; flex-direction: column; gap: 0.6rem; flex: 1; min-width: 220px;">
               <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
                 <span class="btn btn-primary btn-sm">
-                  ðŸ“· Choose Profile Photo
+                  📷 Choose Profile Photo
                   <input type="file" class="file-overlay-input" id="portrait-file-input" accept="image/*" />
                 </span>
                 <button type="button" class="btn btn-danger btn-sm" id="remove-portrait-btn">Remove Photo</button>
@@ -569,7 +585,7 @@
         <div class="card">
           <div class="card-head">
             <div>
-              <h2>Hero Introduction</h2>
+              <h2>Opening Page Introduction</h2>
               <p>Wrap any word in <code>*asterisks*</code> to display it in italic editorial serif.</p>
             </div>
           </div>
@@ -601,21 +617,28 @@
             </div>
           </div>
 
-          <div class="field-grid" style="padding-top: 0.5rem; border-top: 1px solid var(--border);">
+          <div style="padding-top: 0.85rem; border-top: 1px solid var(--border);">
+            <label style="font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); display: block; margin-bottom: 0.65rem;">
+              Opening Page Bottom Highlight Strip (3 Sharp Cells)
+            </label>
+            <div class="repeater-list" id="hero-highlights-editor"></div>
+          </div>
+
+          <div class="field-grid" style="padding-top: 0.85rem; border-top: 1px solid var(--border);">
             <div class="field">
-              <label>Fallback Monogram (If no photo)</label>
+              <label>Fallback Monogram (When Photo Card is ON without photo)</label>
               <input type="text" id="f-portraitMonogram" />
             </div>
             <div class="field">
-              <label>Frame Top-Right Label</label>
+              <label>Photo Frame Top-Right Label</label>
               <input type="text" id="f-portraitCaptionTopRight" />
             </div>
             <div class="field">
-              <label>Frame Bottom-Left Label</label>
+              <label>Photo Frame Bottom-Left Label</label>
               <input type="text" id="f-portraitCaptionBottomLeft" />
             </div>
             <div class="field">
-              <label>Frame Bottom-Right Year</label>
+              <label>Photo Frame Bottom-Right Year</label>
               <input type="text" id="f-portraitCaptionBottomRight" />
             </div>
           </div>
@@ -628,7 +651,7 @@
           <div class="card-head">
             <div>
               <h2>Contact Numbers, Email &amp; Location</h2>
-              <p>Edit your phone number, WhatsApp number, and email directlyâ€”updates the interactive Contact cards.</p>
+              <p>Edit your phone number, WhatsApp number, and email directly—updates the interactive Contact cards.</p>
             </div>
           </div>
           <div class="field-grid">
@@ -646,7 +669,7 @@
             </div>
             <div class="field">
               <label>City / Region Subtitle on Phone Card</label>
-              <input type="text" id="f-contactLocation" placeholder="Erbil, Kurdistan â€” Iraq" />
+              <input type="text" id="f-contactLocation" placeholder="Erbil, Kurdistan — Iraq" />
             </div>
             <div class="field">
               <label>Section Eyebrow Label</label>
@@ -761,8 +784,8 @@
         <div class="card">
           <div class="card-head">
             <div>
-              <h2>Spoken Languages (Radial Fluency Showcase)</h2>
-              <p>Controls the animated circular rings, native scripts, CEFR badges, and 5-bar signal meters.</p>
+              <h2>Spoken Languages</h2>
+              <p>Controls the 4-column Spoken Languages strip, level tags, and progress lines.</p>
             </div>
             <button type="button" class="btn btn-sm btn-primary" id="add-lang-btn">+ Add Language</button>
           </div>

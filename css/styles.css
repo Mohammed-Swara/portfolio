@@ -1,6 +1,6 @@
 /* ==========================================================================
-   MOHAMMED SWARA — SHARP ARCHITECTURAL GLASS × KINETIC 3D PORTFOLIO
-   Crisp 90° Sharp Geometry · Precision Typography · Translucent Glass
+   MOHAMMED SWARA — EDITORIAL HERO × SHARP TEXT CARDS × TACTILE PILL CONTROLS
+   Sharp 90° Content Cards · Smooth Pill Buttons & Circular Accents
    ========================================================================== */
 
 :root {
@@ -14,16 +14,16 @@
   --fg-secondary: #d8d6cf;
   --fg-muted: #929088;
 
-  /* Translucent Sharp-Edged Glass */
+  /* Sharp-Edged Translucent Glass Cards */
   --glass-bg: rgba(12, 12, 17, 0.32);
   --glass-bg-hover: rgba(18, 18, 25, 0.48);
 
   --border: rgba(247, 246, 242, 0.12);
-  --border-strong: rgba(247, 246, 242, 0.28);
+  --border-strong: rgba(247, 246, 242, 0.26);
 
   --accent: #ff5530;
   --accent-soft: rgba(255, 85, 48, 0.13);
-  --accent-glow: rgba(255, 85, 48, 0.32);
+  --accent-glow: rgba(255, 85, 48, 0.34);
 
   --font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
@@ -49,8 +49,8 @@
   --glass-bg: rgba(255, 255, 255, 0.38);
   --glass-bg-hover: rgba(255, 255, 255, 0.58);
 
-  --border: rgba(16, 16, 20, 0.12);
-  --border-strong: rgba(16, 16, 20, 0.28);
+  --border: rgba(16, 16, 20, 0.11);
+  --border-strong: rgba(16, 16, 20, 0.26);
 
   --accent: #e03f1b;
   --accent-soft: rgba(224, 63, 27, 0.1);
@@ -110,19 +110,20 @@ img, video { max-width: 100%; display: block; }
   z-index: 1;
   pointer-events: none;
   background: radial-gradient(
-    circle at 62% 46%,
+    circle at 68% 44%,
     rgba(var(--bg-rgb), 0.0) 0%,
-    rgba(var(--bg-rgb), 0.22) 100%
+    rgba(var(--bg-rgb), 0.24) 100%
   );
 }
 
-/* Sharp Architectural Square Cursor Reticle */
+/* Smooth Circular Cursor Dot */
 .cursor-follower {
   position: fixed;
   top: 0;
   left: 0;
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
   background: var(--accent);
   pointer-events: none;
   z-index: 150;
@@ -131,8 +132,8 @@ img, video { max-width: 100%; display: block; }
 }
 
 body.is-hovering .cursor-follower {
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   background: var(--accent-soft);
   border: 1px solid var(--accent);
 }
@@ -152,7 +153,7 @@ body.is-hovering .cursor-follower {
 }
 
 /* ==========================================================================
-   NAVIGATION (Sharp Minimal Bar)
+   NAVIGATION
    ========================================================================== */
 .site-nav {
   position: fixed;
@@ -162,7 +163,7 @@ body.is-hovering .cursor-follower {
   padding-top: env(safe-area-inset-top, 0px);
   height: calc(var(--nav-h) + env(safe-area-inset-top, 0px));
   z-index: 100;
-  background: rgba(var(--bg-rgb), 0.48);
+  background: rgba(var(--bg-rgb), 0.46);
   backdrop-filter: blur(16px) saturate(140%);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   border-bottom: 1px solid var(--border);
@@ -184,21 +185,23 @@ body.is-hovering .cursor-follower {
   letter-spacing: -0.02em;
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.55rem;
   user-select: none;
 }
 
 .nav-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
   background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
 }
 
 .nav-menu {
   display: flex;
   align-items: center;
   gap: 2.15rem;
-  font-size: 0.86rem;
+  font-size: 0.87rem;
   color: var(--fg-secondary);
 }
 
@@ -233,24 +236,26 @@ body.is-hovering .cursor-follower {
 }
 
 .theme-switch {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   border: 1px solid var(--border);
   background: var(--glass-bg);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: var(--fg-secondary);
-  transition: border-color 0.25s ease, color 0.25s ease;
+  transition: border-color 0.25s ease, color 0.25s ease, transform 0.35s var(--ease-out);
 }
 
 .theme-switch:hover {
   border-color: var(--accent);
   color: var(--fg);
+  transform: rotate(25deg);
 }
 
 /* ==========================================================================
-   LAYOUT & SHARP GLASS PRIMITIVES
+   LAYOUT PRIMITIVES
    ========================================================================== */
 main {
   position: relative;
@@ -292,96 +297,106 @@ section {
   padding-right: 0.06em;
 }
 
-.glass-panel {
-  background: var(--glass-bg);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  border: 1px solid var(--border);
-  padding: clamp(1.6rem, 3.5vw, 2.65rem);
-  transition: background-color 0.35s ease, border-color 0.35s ease, backdrop-filter 0.35s ease;
-}
-
-.glass-panel:hover {
-  background: var(--glass-bg-hover);
-  border-color: var(--border-strong);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-}
-
 /* ==========================================================================
-   01 // HERO — CONTAINER-SAFE SINGLE-LINE NAME & SHARP FRAME
+   01 // OPENING HERO PAGE — EDITORIAL STAGE + BOTTOM ARCHITECTURAL BAR
    ========================================================================== */
 .hero {
-  min-height: 92vh;
-  padding-top: calc(var(--nav-h) + clamp(2.75rem, 6vh, 4.75rem));
-  padding-bottom: clamp(3rem, 6vh, 4.75rem);
+  min-height: 100svh;
+  padding-top: calc(var(--nav-h) + clamp(2.25rem, 5vh, 4rem));
+  padding-bottom: clamp(1.75rem, 4vh, 2.75rem);
   display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hero-stage {
+  margin: auto 0;
+  padding: clamp(1.5rem, 4vh, 3rem) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2rem, 4.5vw, 3.5rem);
   align-items: center;
 }
 
-.hero-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(240px, 315px);
-  gap: clamp(1.75rem, 4vw, 3.25rem);
-  align-items: stretch;
+/* Automatically turns into 2-column layout ONLY when Show Photo Card toggle is ON */
+.hero-stage.has-portrait {
+  grid-template-columns: minmax(0, 1.45fr) minmax(240px, 315px);
 }
 
-.hero-copy-panel {
+.hero-copy {
   container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
   min-width: 0;
+  max-width: 780px;
+  position: relative;
+}
+
+/* Soft unboxed radial halo behind hero text so letters stay crisp without an ugly cage box */
+.hero-copy::before {
+  content: "";
+  position: absolute;
+  inset: -2.5rem -3rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 36% 50%,
+    rgba(var(--bg-rgb), 0.72) 0%,
+    rgba(var(--bg-rgb), 0.35) 52%,
+    rgba(var(--bg-rgb), 0) 78%
+  );
 }
 
 .availability-line {
   display: inline-flex;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.75rem;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.73rem;
   color: var(--fg-secondary);
-  letter-spacing: 0.04em;
-  margin-bottom: 1.35rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 1.4rem;
 }
 
 .accent-dash {
-  width: 18px;
+  width: 22px;
   height: 1.5px;
   background: var(--accent);
   display: inline-block;
   flex-shrink: 0;
 }
 
-/* Container-relative sizing guarantees name NEVER overflows its sharp box and NEVER wraps */
+/* Bold monumental single-line name that adapts automatically whether Photo Card is ON or OFF */
 .hero-name {
-  font-size: clamp(1.5rem, 9.2cqi, 4.1rem);
+  font-size: clamp(1.85rem, 9.6cqi, 5.15rem);
   font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1.05;
-  margin-bottom: 0.85rem;
+  letter-spacing: -0.044em;
+  line-height: 1.02;
+  margin-bottom: 0.9rem;
   white-space: nowrap;
-  max-width: 100%;
+}
+
+.hero-stage.has-portrait .hero-name {
+  font-size: clamp(1.6rem, 9.2cqi, 4.1rem);
 }
 
 .hero-role {
-  font-size: clamp(1.2rem, 3.6cqi, 1.95rem);
+  font-size: clamp(1.35rem, 4.2cqi, 2.35rem);
   font-weight: 400;
   color: var(--fg-secondary);
-  letter-spacing: -0.02em;
-  line-height: 1.28;
-  margin-bottom: 1.4rem;
-  text-wrap: balance;
+  letter-spacing: -0.024em;
+  line-height: 1.24;
+  margin-bottom: 1.45rem;
+  max-width: 26ch;
 }
 
 .hero-role .serif { color: var(--fg); }
 
 .hero-bio {
-  font-size: clamp(0.95rem, 2.1cqi, 1.06rem);
+  font-size: clamp(0.98rem, 2.1cqi, 1.1rem);
   color: var(--fg-secondary);
-  max-width: 58ch;
+  max-width: 56ch;
   line-height: 1.72;
-  margin-bottom: 2.1rem;
+  margin-bottom: 2.25rem;
 }
 
 .mask-line {
@@ -420,47 +435,43 @@ body.is-loaded .delay-1 { transition-delay: 0.08s; }
 body.is-loaded .delay-2 { transition-delay: 0.16s; }
 body.is-loaded .delay-3 { transition-delay: 0.24s; }
 body.is-loaded .delay-4 { transition-delay: 0.32s; }
+body.is-loaded .delay-5 { transition-delay: 0.42s; }
 
 .hero-links {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 1.5rem;
+  gap: 1.65rem;
   overflow: visible;
   padding: 0.35rem 0;
 }
 
-/* Sharp-Edged Primary Button */
+/* Tactile Pill Button (Contrast against sharp text cards) */
 .primary-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  padding: 0.82rem 1.5rem;
+  gap: 0.6rem;
+  padding: 0.84rem 1.65rem;
+  border-radius: 999px;
   background: var(--fg);
   color: var(--bg);
-  border: 1px solid var(--fg);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  transition: transform 0.35s var(--ease-out), background-color 0.28s ease, border-color 0.28s ease, color 0.28s ease;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: transform 0.35s var(--ease-out), background-color 0.28s ease, color 0.28s ease, box-shadow 0.28s ease;
 }
 
 .primary-pill:hover {
   background: var(--accent);
-  border-color: var(--accent);
   color: #fff;
+  box-shadow: 0 8px 24px var(--accent-glow);
 }
 
 .text-action {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: 0.92rem;
+  font-weight: 500;
   color: var(--fg-secondary);
   border-bottom: 1px solid var(--border-strong);
-  padding-bottom: 0.25rem;
+  padding-bottom: 0.2rem;
   transition: color 0.25s ease, border-color 0.25s ease;
 }
 
@@ -469,10 +480,10 @@ body.is-loaded .delay-4 { transition-delay: 0.32s; }
   border-color: var(--accent);
 }
 
-/* Sharp-Edged Portrait Frame */
+/* Sharp-Edged Portrait Card (Hidden cleanly when toggled OFF) */
 .portrait-card {
   position: relative;
-  min-height: 360px;
+  aspect-ratio: 4 / 5;
   border: 1px solid var(--border);
   background: var(--glass-bg);
   backdrop-filter: blur(14px) saturate(140%);
@@ -485,6 +496,10 @@ body.is-loaded .delay-4 { transition-delay: 0.32s; }
   opacity: 0;
   transform: translateY(20px);
   transition: opacity 1s var(--ease-out) 0.22s, transform 1s var(--ease-out) 0.22s, border-color 0.35s ease;
+}
+
+.portrait-card[hidden] {
+  display: none !important;
 }
 
 body.is-loaded .portrait-card {
@@ -522,8 +537,9 @@ body.is-loaded .portrait-card {
   margin: auto;
   text-align: center;
   z-index: 1;
-  width: 112px;
-  height: 112px;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
   border: 1px solid var(--border-strong);
   display: flex;
   flex-direction: column;
@@ -535,14 +551,14 @@ body.is-loaded .portrait-card {
 .portrait-monogram span {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 2.75rem;
+  font-size: 2.6rem;
   line-height: 1;
   color: var(--fg);
 }
 
 .portrait-monogram small {
   display: block;
-  margin-top: 0.35rem;
+  margin-top: 0.3rem;
   font-family: var(--font-mono);
   font-size: 0.54rem;
   letter-spacing: 0.1em;
@@ -550,8 +566,47 @@ body.is-loaded .portrait-card {
   color: var(--fg-muted);
 }
 
+/* Sharp-Edged 3-Cell Architectural Hero Bottom Strip (Anchors the Opening Page!) */
+.hero-highlights-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+.hero-hl-cell {
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 1.05rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  transition: background-color 0.3s ease;
+}
+
+.hero-hl-cell:hover {
+  background: var(--glass-bg-hover);
+}
+
+.hero-hl-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.hero-hl-text {
+  font-size: 0.88rem;
+  color: var(--fg-secondary);
+  line-height: 1.45;
+}
+
 /* ==========================================================================
-   02 // ABOUT ME & CAPABILITIES (Sharp Architectural Grid)
+   02 // ABOUT ME & CAPABILITIES (Sharp-Edged Glass Text Cards)
    ========================================================================== */
 .about-section {
   border-top: 1px solid var(--border);
@@ -631,12 +686,12 @@ body.is-loaded .portrait-card {
 
 .cap-col-num {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--accent);
   margin-bottom: 0.75rem;
   display: inline-block;
-  padding: 0.15rem 0.48rem;
-  border: 1px solid var(--accent);
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
   background: var(--accent-soft);
 }
 
@@ -664,7 +719,7 @@ body.is-loaded .portrait-card {
 }
 
 /* ==========================================================================
-   03 // SELECTED WORK (Sharp-Edged Cards)
+   03 // SELECTED WORK (Sharp Cards + Rounded Tag Pills)
    ========================================================================== */
 .work-section {
   border-top: 1px solid var(--border);
@@ -746,14 +801,15 @@ body.is-loaded .portrait-card {
 .work-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.45rem;
   margin-top: 1.15rem;
 }
 
 .work-pills span {
   font-family: var(--font-mono);
   font-size: 0.67rem;
-  padding: 0.24rem 0.58rem;
+  padding: 0.24rem 0.64rem;
+  border-radius: 999px;
   border: 1px solid var(--border);
   background: rgba(var(--bg-rgb), 0.3);
   color: var(--fg-secondary);
@@ -892,7 +948,7 @@ body.is-loaded .portrait-card {
   text-transform: uppercase;
 }
 
-/* Clean, Sharp, Simplified Spoken Languages 4-Column Architectural Strip */
+/* Clean, Sharp Spoken Languages 4-Column Architectural Strip */
 .languages-showcase {
   margin-top: 2.5rem;
 }
@@ -952,11 +1008,12 @@ body.is-loaded .portrait-card {
 
 .lang-cefr-tag {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 0.16rem 0.5rem;
+  padding: 0.18rem 0.58rem;
+  border-radius: 999px;
   border: 1px solid var(--border-strong);
   color: var(--fg);
 }
@@ -993,7 +1050,7 @@ body.is-loaded .portrait-card {
   transform: scaleX(1);
 }
 
-/* Education & Certifications Sharp 2-Column Grid */
+/* Education & Certifications Sharp 2-Column Cards */
 .foundations-grid {
   margin-top: 1.5rem;
   display: grid;
@@ -1033,8 +1090,8 @@ body.is-loaded .portrait-card {
   font-size: 0.65rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  padding: 0.16rem 0.5rem;
-  border: 1px solid var(--accent);
+  padding: 0.18rem 0.58rem;
+  border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
   margin-bottom: 0.55rem;
@@ -1088,14 +1145,15 @@ body.is-loaded .portrait-card {
 .cert-tag-pill {
   font-family: var(--font-mono);
   font-size: 0.63rem;
-  padding: 0.18rem 0.48rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
   border: 1px solid var(--border-strong);
   color: var(--fg-secondary);
   white-space: nowrap;
 }
 
 /* ==========================================================================
-   05 // CONTACT (Sharp Action Grid)
+   05 // CONTACT (Sharp Text Cards + Pill Social Buttons)
    ========================================================================== */
 .contact-section {
   border-top: 1px solid var(--border);
@@ -1178,13 +1236,12 @@ body.is-loaded .portrait-card {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.52rem 1rem;
+  padding: 0.52rem 1.05rem;
+  border-radius: 999px;
   border: 1px solid var(--border);
   background: rgba(var(--bg-rgb), 0.26);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: 0.85rem;
+  font-weight: 500;
   color: var(--fg-secondary);
   transition: all 0.25s ease;
 }
@@ -1211,8 +1268,9 @@ body.is-loaded .portrait-card {
 
 .admin-discreet-link {
   opacity: 0.85;
-  font-size: 0.7rem;
-  padding: 0.38rem 0.78rem;
+  font-size: 0.72rem;
+  padding: 0.38rem 0.85rem;
+  border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--glass-bg);
   transition: opacity 0.25s ease, color 0.25s ease, border-color 0.25s ease;
@@ -1225,7 +1283,7 @@ body.is-loaded .portrait-card {
 }
 
 /* ==========================================================================
-   PROJECT DETAIL DRAWER (Sharp Edges)
+   PROJECT DETAIL DRAWER
    ========================================================================== */
 .modal-backdrop {
   position: fixed;
@@ -1278,9 +1336,10 @@ body.is-loaded .portrait-card {
 
 .drawer-close-btn {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   color: var(--fg-secondary);
-  padding: 0.35rem 0.7rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
   border: 1px solid var(--border);
 }
 
@@ -1332,8 +1391,9 @@ body.is-loaded .portrait-card {
 
 .drawer-tags span {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  padding: 0.28rem 0.62rem;
+  font-size: 0.69rem;
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
   border: 1px solid var(--border);
   color: var(--fg-muted);
 }
@@ -1356,7 +1416,8 @@ body.is-loaded .portrait-card {
   z-index: 170;
   background: var(--fg);
   color: var(--bg);
-  padding: 0.72rem 1.2rem;
+  padding: 0.72rem 1.25rem;
+  border-radius: 999px;
   font-family: var(--font-mono);
   font-size: 0.73rem;
   opacity: 0;
@@ -1377,18 +1438,18 @@ body.is-loaded .portrait-card {
   .languages-cards-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .contact-cards-grid {
+  .contact-cards-grid,
+  .hero-highlights-strip {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 900px) {
-  .hero-layout {
+  .hero-stage.has-portrait {
     grid-template-columns: 1fr;
   }
   .portrait-card {
-    max-width: 310px;
-    min-height: 360px;
+    max-width: 300px;
   }
   .about-story-grid {
     grid-template-columns: 1fr;
@@ -1423,7 +1484,6 @@ body.is-loaded .portrait-card {
   :root {
     --pad-x: 1.05rem;
   }
-  .glass-panel,
   .about-story-grid,
   .cap-col,
   .found-block,
